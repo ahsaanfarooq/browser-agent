@@ -1,0 +1,11 @@
+[
+  "click_text brittle on nested-span buttons",
+  "SPA anchor-triggered flows resist programmatic click",
+  "click by accessible name",
+  "browser_import_session should accept raw cookie-editor extension export directly",
+  "click_text should disambiguate multiple matches instead of silently picking one",
+  "click_text exact match fails on trailing decorative glyphs (e.g. arrow →)",
+  "fill/type ops don't accept bare 'selector' the way click does — inconsistent targeting surface",
+  "FIXED: navigate raised a hard error on direct-download links instead of soft-succeeding",
+  "Trailing-glyph tolerance in click_text doesn't cover arrow-in-nested-span"
+]

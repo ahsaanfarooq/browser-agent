@@ -1,0 +1,29 @@
+{
+  "domain": "youtube.com",
+  "entries": [
+    {
+      "ts": "2026-06-27",
+      "kind": "recipe",
+      "title": "Channel/video research: use vidIQ MCP, do NOT scrape the page",
+      "content": "For ANY YouTube channel/video research, skip browser scraping — the vidIQ MCP (server \"vidIQ for Claude\", tools prefixed mcp__claude_ai_vidIQ_for_Claude__) returns clean structured data. Proven sequence:\n1) vidiq_channel_stats {channelId:\"@handle\" or UC...} → subs, total views, video count, country, createdAt, 30-day growth (subscribersGained/viewsGained), daily stats.\n2) vidiq_channel_videos {channelId, videoFormat:\"long\"|\"short\"|\"live\", popular:true|false} → list of {videoId,title,publishedAt,thumbnail}. popular=false = recent uploads; popular=true = top by views. Empty \"short\" array = channel has no Shorts.\n3) vidiq_get_videos_by_ids {videoIds:[...up to 50]} → per-video viewCount, likeCount, commentCount, duration (ISO PT##M##S), description, tags.\n4) vidiq_video_transcript {videoId} → full captions (great for reverse-engineering scripts).\n5) vidiq_video_comments {videoId, maxResult, order:\"relevance\"|\"time\"} → audience sentiment + like counts.\n6) vidiq_channel_performance_trends {channelId} → view-accumulation curve (view velocity).\nOnly use the actual browser for things vidIQ can't do (logging into YOUR Studio, uploading, reading private analytics)."
+    },
+    {
+      "ts": "2026-06-27",
+      "kind": "gotcha",
+      "title": "Thumbnail image URLs + maxres fallback gotcha",
+      "content": "To view/download any video's thumbnail without the API: https://i.ytimg.com/vi/<VIDEO_ID>/maxresdefault.jpg (1280x720). GOTCHA: maxresdefault only exists if the uploader set a custom HD thumbnail — if absent, the URL returns a tiny ~1KB placeholder (not a real image). Detect by file size (<2KB = missing) and fall back to https://i.ytimg.com/vi/<ID>/hqdefault.jpg (480x360). A channel serving only hqdefault for a video = it shipped a low-res thumbnail (a quality red flag worth telling the user). curl -s -o then check `stat -c%s`. Read tool can't fetch URLs directly — download with curl first, then Read the local .jpg to view it."
+    },
+    {
+      "ts": "2026-06-28",
+      "kind": "gotcha",
+      "title": "Transcripts are GATED in-browser — use vidIQ MCP or WebSearch, don't scrape",
+      "content": "Getting a video transcript by driving the YouTube page is now actively blocked — do NOT burn time on it (cost a lot 2026-06-28). What FAILS: (1) fetching the captionTracks[].baseUrl from ytInitialPlayerResponse / api/timedtext returns EMPTY (gated, needs a pot/proof-of-origin token); fmt=json3/srv3 also empty. (2) The on-page 'Show transcript' panel (new target-id 'PAmodern_transcript_view' / 'engagement-panel-searchable-transcript') renders but its ytd-transcript-segment-renderer count stays 0 — content never populates via automation. (3) Calling the internal youtubei/v1/get_transcript with params pulled from ytInitialData's getTranscriptEndpoint returns HTTP 400 'Precondition check failed' (params need fresh signed context). A transcript browser EXTENSION's 'Copy Transcript' button writes to the clipboard, but navigator.clipboard.readText() is permission-gated in the automated profile. WHAT WORKS: the vidIQ MCP tool vidiq_video_transcript{videoId} (clean captions in one call) — BUT it's a claude.ai connector that is NOT always attached to the session (absent in this 2026-06-28 session; ToolSearch 'vidiq' returned nothing). If vidIQ MCP is unavailable, do NOT scrape — fall back to WebSearch to get the video's substance/topic, or ask the user to reconnect the vidIQ connector. You CAN still cheaply read a video's CHAPTERS + DESCRIPTION from the DOM (engagement panel target-ids 'engagement-panel-macro-markers...' and 'structured-description') which often encode the framework/timestamps without the transcript."
+    },
+    {
+      "ts": "2026-06-30",
+      "kind": "gotcha",
+      "title": "Free transcript SITES are also gated — don't loop through them; use descriptions+chapters+WebSearch",
+      "content": "Confirmed 2026-06-30 (main logged-in profile + residential proxy): getting a YouTube transcript is gated EVERYWHERE, not just YouTube's own panel. Tested and FAILED: (1) WebFetch on youtubetranscript.com -> HTTP 403. (2) youtubetotranscript.com -> submits then shows Cloudflare 'Performing security verification' that doesn't auto-clear. (3) notegpt.io/youtube-transcript-generator -> renders but gates the full transcript behind login/credits (only ~3 timestamps shown). (4) tactiq.io/tools/youtube-transcript -> submit yields no transcript (empty). (5) YouTube native 'Show transcript' panel -> opens but ytd-transcript-segment-renderer count stays 0 (same as prior gotcha). (6) downsub.com -> loads SRT/TXT/RAW download buttons but clicking TXT did NOT save a file to the downloads dir (popup/download blocked in the automated profile). DO NOT loop through transcript sites — it burns many calls for nothing. RELIABLE substitute that captures the actual content INCLUDING hacks: read the video DESCRIPTION + CHAPTERS (often encode the whole framework and even exact prompts — e.g. Rank Math's AI hack video put the full prompt in its description), plus targeted WebSearch on the named technique, plus top comments. vidIQ MCP (vidiq_video_transcript) still works IF the claude.ai connector is attached, but it is NOT attached in Claude Code / headless sessions."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "domain": "fiverr.com",
+  "entries": [
+    {
+      "ts": "2026-06-28",
+      "kind": "recipe",
+      "title": "Login + inbox messaging recipe",
+      "content": "LOGIN: 'Continue with Google' opens a POPUP tab that hits a PerimeterX (px-cloud.net) 'It needs a human touch' PRESS & HOLD behavioral challenge — NOT free-automatable; have the human solve it in the live noVNC view (browser_view), then switch_page back to tab 0. PerimeterX keeps a px-cloud iframe on every page (it monitors behavior — keep actions human-paced). INBOX (/inbox): it's a SPA. The left list rows aren't <a> links and avatars have alt='Profile Image' (no username), but CLICKING a row opens the thread AND the URL becomes /inbox/<USERNAME> — so you can read a username off the URL, then navigate directly to /inbox/<username> for any known one. Read the thread from document.body.innerText (tail) — it shows each message with sender (Me / DisplayName), timestamp, and the related gig ('This message relates to: <gig>'). COMPOSE: textarea[placeholder='Type a message...'] — click it, type (humanized), then the SEND button is an ICON button with aria-label='Send' and NO innerText (searching innerText=='Send' FAILS) -> find it by aria-label. SUCCESS = textarea clears + your text appears in the thread. TIP: many old threads ended with the CLIENT asking 'how fast / what price' and got no reply (dropped leads) — prime re-engagement targets. Disqualify ones that say 'went with another developer' or ended on bad terms."
+    },
+    {
+      "ts": "2026-06-28",
+      "kind": "recipe",
+      "title": "Seller dashboard 'Respond to clients' sidebar reply (faster) + PerimeterX pacing",
+      "content": "FASTER than opening /inbox: stay on /users/<user>/seller_dashboard. The 'Respond to clients' widget lists ~20 conversations; each row has a 'Reply to message' button (at the right, ~x=1050, same Y as the row name). Clicking it opens a SIDEBAR on the right with the full thread + the same composer (textarea[placeholder='Type a message...'] + icon Send button aria-label='Send'). Sending in the sidebar keeps you on the dashboard (no navigation) and the messaged person JUMPS TO THE TOP of the list (re-sorts by recency) — so RE-SCAN positions before each click; don't reuse stale coords. Scroll inside the items section to lazy-load MORE conversations (there are more than the first ~20). MAPPING a reply button to its person: match by SHARED ROW Y (button center Y ≈ name element Y, within ~30px) — do NOT walk ancestors for the name (the whole widget is one container, so ancestor text matches every name and you click the wrong row). ALWAYS verify the sidebar switched (read the thread; confirm the right name/context) before sending. CRITICAL — PerimeterX: messaging too fast trips it. Symptoms escalate: a 'Something went wrong. Please, try again.' toast, then a blank page, then the full 'It needs a human touch' PRESS & HOLD challenge (human-only; solve in the live noVNC view). So PACE IT: read, type humanized, pause, send, wait several seconds between conversations. Keep a local outreach log (e.g. /root/browser-agent/fiverr_outreach_log.md) of username/status to avoid duplicate sends across sessions."
+    }
+  ]
+}

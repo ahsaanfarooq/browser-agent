@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>BA Fixture</title></head>
+<body>
+  <nav id="site-nav"><a href="#a">Home</a> <a href="#b">Pricing</a> <a href="#c">Blog</a></nav>
+
+  <main>
+    <h1>Fixture Page</h1>
+    <article>
+      <p>This is the primary article body. It has enough words to survive a readability pass
+         so we can assert that navigation chrome is stripped while this paragraph is kept.</p>
+      <p>Second paragraph of real content for the readability extraction test.</p>
+    </article>
+
+    <form>
+      <button id="b1" type="button">Save</button>
+      <a href="#docs" id="lnk">Docs link</a>
+      <input id="email" placeholder="Email address" aria-label="Email address">
+      <textarea id="notes" aria-label="Notes"></textarea>
+      <select id="plan" aria-label="Plan">
+        <option>Free</option><option>Pro</option><option>Team</option>
+      </select>
+      <label><input type="checkbox" id="tos"> I accept</label>
+      <div role="checkbox" aria-checked="false" tabindex="0" id="rolechk">Accept role checkbox</div>
+      <div role="switch" aria-checked="false" tabindex="0" id="sw">Notifications</div>
+      <div contenteditable="true" role="textbox" aria-label="Rich editor" id="rich"></div>
+    </form>
+
+    <button id="reveal" type="button">Reveal</button>
+    <div id="revealed" hidden>Now visible panel</div>
+
+    <!-- click_text disambiguation (2C): two elements sharing the exact same visible label -->
+    <button id="dup1" type="button">Duplicate Label</button>
+    <button id="dup2" type="button">Duplicate Label</button>
+
+    <!-- click_text trailing-decorative-glyph (2D): uniquely-labeled but with a cosmetic arrow suffix -->
+    <button id="arrowbtn" type="button" onclick="document.getElementById('arrowresult').textContent='clicked'">Continue &#8594;</button>
+    <div id="arrowresult"></div>
+
+    <!-- click_text trailing-glyph-in-nested-span (2E): real-world shape from a live audit session —
+         the arrow is a SEPARATE child <span>, not appended to the same text run, with whitespace/
+         newlines around both nodes (login.sendpulse.com's actual "Edit the flow" button markup) -->
+    <a href="#" id="editflowlink" class="btn-floating-edit"
+       onclick="document.getElementById('editflowresult').textContent='clicked'; return false;">
+        Edit the flow
+        <span class="btn-floating-edit-arrow">&#8594;</span>
+    </a>
+    <div id="editflowresult"></div>
+
+    <!-- click_text ancestor-dedup regression guard: a plain button whose ENTIRE text comes from one
+         nested span child — before the 2E fix this shape yielded exactly 1 candidate (the span);
+         it must still yield exactly 1 (not 2, span+button) after broadening to clickable ancestors -->
+    <button id="wrapbtn" type="button" onclick="document.getElementById('wrapresult').textContent='clicked'"><span>Wrapped Only</span></button>
+    <div id="wrapresult"></div>
+
+    <!-- name-hoisting cases (1A): a ref-bearing link with NO own name but a single named child,
+         and a bare icon link with no name at all -->
+    <a href="#wrap" id="wraplink"><span>Wrapped Label</span></a>
+    <a href="#icon" id="iconlink" style="display:inline-block;width:24px;height:24px;background:#ccc"><img alt="" style="width:24px;height:24px"></a>
+
+    <!-- click_smart (2B): a button whose label is only on a nested span (overlay injected at test time) -->
+    <button id="smartbtn" type="button" onclick="document.getElementById('smartresult').textContent='clicked'"><span>Go Now</span></button>
+    <div id="smartresult"></div>
+
+    <ba-widget></ba-widget>
+
+    <iframe id="fr" srcdoc='<!doctype html><button id="fb">Frame Button</button>'></iframe>
+  </main>
+
+  <footer id="site-footer">Footer boilerplate &copy; 2026</footer>
+
+  <script>
+    // shadow-DOM custom element with a button only reachable by piercing the shadow root
+    customElements.define('ba-widget', class extends HTMLElement {
+      constructor(){ super(); const r=this.attachShadow({mode:'open'});
+        r.innerHTML='<button id="shadowbtn">Shadow Action</button>'; }
+    });
+    document.getElementById('reveal').addEventListener('click', () => {
+      document.getElementById('revealed').hidden = false;
+    });
+  </script>
+</body>
+</html>

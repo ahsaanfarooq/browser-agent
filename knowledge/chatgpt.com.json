@@ -1,0 +1,29 @@
+{
+  "domain": "chatgpt.com",
+  "entries": [
+    {
+      "ts": "2026-06-26",
+      "kind": "recipe",
+      "title": "Send a prompt (logged-out chat works)",
+      "content": "chatgpt.com allows logged-out chatting. Composer is a ProseMirror contenteditable #prompt-textarea (elements contains='textarea'). type the prompt with submit=true. Confirm by reading the thread: eval [data-message-author-role=\"user\"] and [data-message-author-role=\"assistant\"] innerText; success = both turns present. Don't trust composer-cleared alone (empty placeholder reads as cleared) and don't read too early before message nodes register — wait_for the assistant role node."
+    },
+    {
+      "ts": "2026-07-02",
+      "kind": "recipe",
+      "title": "Exact-content extraction via backend API (for headless bots)",
+      "content": "To get EXACT ChatGPT markdown (bold/lists/fenced code) instead of lossy DOM innerText: after sending a prompt in the UI, capture the conversation_id from the text/event-stream response of POST /backend-api/f/conversation (anon) or /backend-api/f/conversation (authed) — regex \"conversation_id\":\"([a-f0-9-]+)\". Then GET /backend-api/conversation/{id} and read the last assistant node where content.content_type==='text' (skip reasoning/model_editable_context nodes), joining content.parts. CRITICAL: authenticated reads REQUIRE header Authorization: Bearer <accessToken> where accessToken comes from GET /api/auth/session — cookies alone return 404 {\"code\":\"conversation_inaccessible\",\"message\":\"Log in to view this conversation\"}. Anon has no token (cookies suffice). The SSE response .text() resolving is the authoritative generation-complete signal (better than DOM streaming checks). Long articles are wrapped in a :::writing{variant=\"document\"} canvas block with chatty preamble/trailer — extract the inner block. Raw parts may contain entity[\"kind\",\"Display\",...] (render as the 2nd quoted field) and U+E000-U+F8FF private-use citation chars — strip them. Working impl: /root/ahsaan-business/chatgpt-api/index.js (pm2 id 41, port 4003). gpt-5-5 default model."
+    },
+    {
+      "ts": "2026-07-02",
+      "kind": "gotcha",
+      "title": "Anonymous cap = modal-no-auth-login intercepts clicks; log in via Google",
+      "content": "Anonymous chatgpt.com works for a few messages then throws a login modal (div#modal-no-auth-login / [data-testid=modal-no-auth-login]) whose overlay INTERCEPTS pointer events, so page.click('#prompt-textarea') times out (Playwright: \"modal-no-auth-login subtree intercepts pointer events\"). That's the anon rate cap and the main reliability killer. Fix: run AUTHENTICATED. In browser-agent main profile ChatGPT is logged in via Google — click 'Log in' (top-right, ref varies) -> dialog -> 'Continue with Google' (click via JS: [...document.querySelectorAll('button,a')].find(x=>/continue with google/i.test(x.innerText)).click()) -> completes with NO password (existing Google session). Verify via GET /api/auth/session -> user.email (NOT /backend-api/me which returns ua-... anon id even when the session cookie is present). Then browser_export_session and seed the bot's cookies (need __Secure-next-auth.session-token + cf_clearance + __cf_bm)."
+    },
+    {
+      "ts": "2026-07-09",
+      "kind": "recipe",
+      "title": "Importing a third-party cookie-extension JSON export (not Playwright storage_state) to switch ChatGPT accounts",
+      "content": "User provided a cookies JSON exported from a browser cookie-editor extension (fields: domain, expirationDate, hostOnly, httpOnly, name, path, sameSite, secure, session, storeId, value) to log into a teammate's ChatGPT account on the shared \"main\" profile. This format is NOT what browser_import_session expects — that tool wants Playwright's storage_state format ({\"cookies\": [...], \"origins\": [...]}) with fields name/value/domain/path/expires/httpOnly/secure/sameSite (sameSite must be exactly \"Strict\"|\"Lax\"|\"None\").\n\nConversion recipe (worked first try): map expirationDate -> expires (unix seconds), session:true -> expires:-1, sameSite values \"lax\"->\"Lax\", \"strict\"->\"Strict\", \"no_restriction\"->\"None\", \"unspecified\"->\"Lax\" (fallback), wrap as {\"cookies\": [...], \"origins\": []}, write to a scratch json file, then browser_import_session(path). MUST reload/navigate the target domain afterward for the session to apply (import alone doesn't refresh a currently-open page).\n\nGotcha: the post-import page can still show a stale/cached display name from the PREVIOUS account (e.g. greeted \"Good to see you, <old-account-name>\") even though the cookies actually switched — don't trust the greeting text as proof of which account is active. Verify via the account/profile menu in the bottom-left corner (shows the real account handle + plan tier) instead.\n\nAlso: before this, the Chrome instance had a stale connection (CDP up but Page calls throwing \"Connection closed while reading from the driver\", xvfb_up:false, vnc_up:false in browser_status). Fix was browser_stop(all_profiles=true, keep_display=false) followed by a fresh browser_navigate — a plain browser_restart was insufficient to bring xvfb/vnc back in that state."
+    }
+  ]
+}

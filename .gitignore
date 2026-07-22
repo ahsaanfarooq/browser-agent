@@ -1,0 +1,17 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+proxy.env
+.2captcha_key
+logs/
+downloads/
+profiles/*/Default/
+profiles/*/Profile*/
+profiles/*/.last_activity*
+*.json.bak
+.DS_Store
+.superpowers/
+.claude/
+*.lock

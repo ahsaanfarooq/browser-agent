@@ -1,0 +1,17 @@
+{
+  "domain": "spaceship.com",
+  "entries": [
+    {
+      "ts": "2026-07-15",
+      "kind": "recipe",
+      "title": "Check domain availability + add to cart",
+      "content": "Navigate to https://www.spaceship.com/domain-search/ . Search box is textbox \"Search\". fill/type a full domain (e.g. \"example.com\") and wait ~2s for results to render. AVAILABILITY SIGNAL: an available domain shows a price (e.g. \"$9.98\") + button \"Add to cart\"; a TAKEN domain shows \"REGISTERED IN <year>\" badge next to the domain name and NO add-to-cart/price. Verified against google.com (taken, shows \"REGISTERED IN 1997\") vs several available candidates (showed price + Add to cart). First load may show a currency-switch popup (\"Yes, change my preferences\" / \"No, don't change\") and a cookie banner (\"Accept all\"/\"Reject all\") — dismiss both via click_text before continuing. No login required to search; login only needed to actually purchase/checkout."
+    },
+    {
+      "ts": "2026-07-16",
+      "kind": "recipe",
+      "title": "Add an A record via Advanced DNS (bulk-safe sequence)",
+      "content": "To point a domain's apex to an IP: navigate to https://www.spaceship.com/application/advanced-dns-application/manage/&lt;domain&gt;/ , wait ~2s for load, click the \"A\" quick-add button (top-level, under \"Start by choosing a record\") — this inserts a new row with host placeholder \"@\" (NOT actual value, just placeholder text — DO NOT click Add yet or you get \"Invalid host value\"). Fix: eval-find the input with placeholder=='@', focus it, then press key \"@\" to actually type it (real content now, error clears). Then click the IP V4 Address field, type the IP, click \"Add\". Confirms via a green \"ADDED\" label appearing where the Add button was. GOTCHA: the \"Manage DNS presets\" / preset-based bulk approach is flaky (host field shows a persistent, unremovable red \"Invalid host value\" error even after typing) — skip presets, just repeat this per-domain sequence (~10 browser_do steps, works reliably every domain, verified across 15 domains in one session). GOTCHA 2: clicking \"Add record\" dropdown to add a SECOND record type can accidentally re-target and CLEAR an already-saved row's value if your click lands on the wrong dropdown (coordinate overlap with the row's own Type selector) — always screenshot before trusting a click on ambiguous \"A\" text matches (multiple visible instances). If a saved row's Value field goes blank with an \"Update\" button showing, just retype the value and click Update to restore it."
+    }
+  ]
+}

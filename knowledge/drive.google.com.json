@@ -1,0 +1,17 @@
+{
+  "domain": "drive.google.com",
+  "entries": [
+    {
+      "ts": "2026-07-07",
+      "kind": "recipe",
+      "title": "Download a Drive file without the virus-scan-confirm dance: navigate to uc?export=download and IGNORE the thrown error",
+      "content": "For files too large for Drive's virus scan (~>25-100MB, common for raw video), the reliable way to actually get the file onto disk via this MCP is NOT the dedicated browser_download tool (it returned 0-byte files repeatedly in testing) and NOT manually clicking through the \"Google Drive can't scan this file\" interstitial + extracting confirm/uuid/at tokens (those tokens are single-use/session-bound and copying them into a fresh request just re-serves the warning page).\n\nWORKING RECIPE: call browser_navigate with url = `https://drive.google.com/uc?export=download&id=<FILE_ID>`. This call returns ok:false with error \"Page.goto: Download is starting\" — that is EXPECTED and means it worked, not a failure. Do NOT retry or treat it as an error. Then `sleep 4` (bash) and check `ls -la /root/browser-agent/downloads/` — the file will be there under its ORIGINAL filename (not any filename you tried to pass), fully downloaded, no partial/.crdownload state to poll for at that point. Verified working across ~16 consecutive video downloads (50-90MB each) in one session with zero failures once this exact pattern was used consistently. Contrast: calling the dedicated `browser_download` tool with the same URL reliably produced a 0-byte file — avoid it for large Drive files, prefer this navigate-and-ignore-the-error pattern instead."
+    },
+    {
+      "ts": "2026-07-07",
+      "kind": "gotcha",
+      "title": "Opening a folder row unreliable via click+Enter/double-click — grab data-id and navigate directly instead",
+      "content": "Clicking a folder row (via click_text, click ref, or click_xy) then pressing Enter, or double-clicking via two rapid click_xy calls, frequently just leaves the row selected/highlighted without navigating into it — especially unreliable when a bottom notification toast (\"Get notifications on your desktop...\") is present, and still unreliable after dismissing it. Don't burn turns retrying click+Enter combos.\n\nRELIABLE FIX: read each row's folder ID directly from the DOM and navigate to it:\n  document.querySelectorAll('[role=\"row\"]').forEach(r => r.getAttribute('data-id'))\nThen browser_navigate to `https://drive.google.com/drive/folders/<data-id>`. This works every time and skips the click/selection flakiness entirely. Use this as the default way to descend into subfolders from a list-view page instead of clicking."
+    }
+  ]
+}
