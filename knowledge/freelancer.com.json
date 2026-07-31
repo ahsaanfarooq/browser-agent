@@ -1,0 +1,17 @@
+{
+  "domain": "freelancer.com",
+  "entries": [
+    {
+      "ts": "2026-06-26",
+      "kind": "recipe",
+      "title": "Login via Google SSO + account basics",
+      "content": "freelancer.com/login has 'Continue with Google' (~x624,y208). Real click opens a Google OAuth POPUP TAB (same as Upwork) -> browser_pages, switch_page into it, click_text the account (malikahsaan634@gmail.com), it auto-consents + closes, switch back to tab 0, then navigate to /dashboard. Logged-in username here is @ahsaanfarooqalam (NOTE: different handle than the email). Terminology differs from Upwork: you BID on PROJECTS (not 'submit proposals'). Bids cost limited 'bids' per month on a free membership — check the remaining bid count before mass-bidding. Freelancer.com has a HIGH rate of scam/spam projects, so screen clients hard (payment verified, deposit made, reviews, identity/email verified)."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "recipe",
+      "title": "Placing a bid on a project (form + Angular gotcha + vetting)",
+      "content": "Project page /projects/<cat>/<slug>/details (Angular, slow ~8s — wait_for 'Budget'). Bid form fields: bid amount (input[type=number] placeholder 'Enter bid amount', pre-filled within budget), days (input placeholder 'Enter number of days', default 7), proposal (textarea name='descriptionTextArea' placeholder 'What makes you the best candidate'), optional milestone desc+amount, 'Place Bid' button. CRITICAL ANGULAR GOTCHA: setting the proposal textarea via native-setter+input event does NOT sync to Angular's form model — submit fails 'Please enter your proposal'. Fix: click the textarea ref, Control+a, Backspace, then browser_type REAL keystrokes (Angular registers those). SUCCESS = URL becomes /proposals?bidCreated=true and 'Open Bids' count increments by 1. VET BEFORE BIDDING (user: only good clients, beware fraud): read 'About the Client' — require Payment verified + ideally Deposit made + Identity/Email/Phone verified + a real rating/reviews + years on platform. Check 'Open Bids' (freelancer floods to 60+ fast; lower=better) and 'Average bid' (bid at/below it). Free membership = only 6 bids/month, so be selective. AVOID: data-annotator/entry mass-hiring, 'urgent' email/mailing campaigns, crypto/dropshipping, telegram/whatsapp contact, unverified+no-deposit clients."
+    }
+  ]
+}

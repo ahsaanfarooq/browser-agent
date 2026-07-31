@@ -1,0 +1,40 @@
+{
+  "name": "test:chain_threading_probe",
+  "description": "Verified working: capture chain_id from step 0 (create trigger), reference it via {{captured.chain_id}} in step 1 (fetch the chain).",
+  "params": [
+    "botId",
+    "keyword"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "method": "POST",
+      "url": "https://login.sendpulse.com/api/messenger-service/bots/{{botId}}/triggers?size=1000&sort=created_at&order=desc",
+      "json_body": {
+        "type": 11,
+        "keywords_search_type": 2,
+        "execution": {
+          "value": 5,
+          "type": "minutes"
+        },
+        "isActive": true,
+        "commentType": 1,
+        "media_ids": [],
+        "post_ids": [],
+        "keywords": [
+          "{{keyword}}"
+        ],
+        "status": 1,
+        "name": "{{keyword}}"
+      },
+      "capture": {
+        "chain_id": "$.data.chain_id"
+      }
+    },
+    {
+      "op": "request",
+      "method": "GET",
+      "url": "https://login.sendpulse.com/api/messenger-service/bots/{{botId}}/chains/{{captured.chain_id}}"
+    }
+  ]
+}

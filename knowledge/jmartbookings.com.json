@@ -1,0 +1,17 @@
+{
+  "domain": "jmartbookings.com",
+  "entries": [
+    {
+      "ts": "2026-06-26",
+      "kind": "recipe",
+      "title": "Create an account (signup)",
+      "content": "Top-right 'SIGN UP' -> /signup. Fields (stable refs/names): first_name, last_name, display_name, email, phone (tel, intl-tel-input, default +1), password; birthday_month/day/year are native <select> (set via eval: set value + dispatch change); host_type defaults 'Professional Host'. Then a reCAPTCHA v2 checkbox + 'Sign Up' submit. Success = redirect to /dashboard with 'You have registered successfully.' and a Customer ID."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "gotcha",
+      "title": "reCAPTCHA + fields clear on failed submit",
+      "content": "Submitting without the captcha shows 'The google recaptcha is required.' AND clears the phone + password fields (intl-tel-input widget + validation reset) — refill them after. Solve the captcha checkbox with browser_click_xy on the iframe checkbox (keyboard triggers a challenge); confirm g-recaptcha-response length>0 before submitting."
+    }
+  ]
+}

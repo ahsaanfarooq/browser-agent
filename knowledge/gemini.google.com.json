@@ -1,0 +1,11 @@
+{
+  "domain": "gemini.google.com",
+  "entries": [
+    {
+      "ts": "2026-07-15",
+      "kind": "recipe",
+      "title": "Generate + download a photorealistic author headshot",
+      "content": "Goal: realistic author-profile faces. Profile `malikahsaan634` (tag `gemini`) is logged in. Steps: 1) browser_navigate('https://gemini.google.com/app'); 2) type into textbox \"Enter a prompt for Gemini\" then press Enter. Winning prompt (verified 2/2 publish-ready): \"Generate a photorealistic professional headshot portrait of a friendly {age}-year-old {nationality} {gender} who is a content writer. Head and shoulders, looking at the camera, warm natural smile, soft studio lighting, plain light-gray background, sharp focus, DSLR photo, business-casual clothing. No text, no watermark, no logo. Square 1:1 aspect ratio.\" 3) IMPORTANT wait on text \"Creating your image\" to be GONE (timeout ~45s) — the word \"generating\" disappears too early and gives a false-complete. 4) snapshot, click button \"Download full size image\" → file lands in /root/browser-agent/downloads/Gemini_Generated_Image_*.png (1024x1024 PNG ~1.5-2.5MB). The on-page <img> is a blob: URL that CANNOT be fetched directly — must use the download button. 5) For avatar upload, resize first: `convert in.png -resize 512x512 -strip -quality 88 out.jpg` (~33KB)."
+    }
+  ]
+}

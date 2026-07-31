@@ -1,0 +1,11 @@
+{
+  "domain": "systems.shipworkflow.com",
+  "entries": [
+    {
+      "ts": "2026-07-15",
+      "kind": "recipe",
+      "title": "Two ways to fill the WP login password (autofill + password manager)",
+      "content": "systems.shipworkflow.com is a WordPress /login/ page (fields: input[name=log] #user_login, input[name=pwd] #user_pass, submit input[name=wp-submit]).\n\nWAY 1 — Chrome autofill (default, easiest): on navigate, Chrome already pre-fills #user_login + #user_pass from the active profile's saved credential. Verify with eval on .value (do NOT read the plaintext into logs unless needed). On malikahsaan634 it autofills malikahsaan634@gmail.com. Just click Log In.\n\nWAY 2 — pick a SPECIFIC credential from Chrome password manager: navigate to chrome://password-manager/passwords , type the site name into the search textbox (ref for \"Search passwords\"), click the \"<site>, see details\" button. shipworkflow.com has MANY accounts (admin, admin@escrowx.com, ahsaan, ahsaanchecker, malikahsaan634@gmail.com ×2, second_indexer) each in its own region with its own Sites list — match by the systems.shipworkflow.com Sites link to pick the right one. Each region has Copy username / Show password / Copy password buttons.\n\nGOTCHA: \"Show password\" (the eye button) and \"Copy password\" on chrome://password-manager require OS/device authentication to reveal — in this headless box the reveal does nothing (field stays masked ••••, value never enters the DOM). So you canNOT scrape the plaintext there. Rely on WAY 1 (autofill fills the real value into the login form directly, no reveal needed), or use Copy + a trusted paste into the form field rather than trying to read it."
+    }
+  ]
+}

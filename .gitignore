@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Secrets / env
+.env
+*.pem
+*.key
+
+# Personal browser profile data / sessions (cookies, auth, huge)
+profiles/
+downloads/
+logs/
+_chatgpt_session_full.json
+
+# Personal Chrome extensions (not part of the MCP project)
+extensions/
+
+# Personal business data
+fiverr_outreach_log.md
+
+# Generated / local tooling state
+graphify-out/
+.graphifyignore
+.claude/
+.superpowers/
+
+# Node
+node_modules/
+dashboard/client/build/
+
+# Misc
+recipes/*.lock

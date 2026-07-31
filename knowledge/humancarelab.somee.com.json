@@ -1,0 +1,20 @@
+{
+  "domain": "humancarelab.somee.com",
+  "entries": [
+    {
+      "ts": "2026-07-15",
+      "kind": "gotcha",
+      "title": "Statement/Doctors nav links loop back to login; Center dropdown wipes unsaved fields; CBC quick-add can crash server",
+      "content": "This is an ASP.NET WebForms LIMS (wfUsers/*.aspx) for Human Care Laboratories. Main session logs in once (nav shows \"Login by:: <name>\"), but Statement.aspx and DoctorShare.aspx (nav links \"Statement\"/\"Doctors\") always redirect to /Accounts/UserLogin.aspx regardless of main session — even immediately after successfully submitting that login form (which lands on MainMenu.aspx, not the requested page). Tried user \"Hassan Farooq\" / pass \"934\" twice, same loop both times — either wrong creds for this specific gate or a real app bug. Don't burn more than 1-2 attempts; ask the user for confirmed working creds instead.\nOther quirks: (1) On SampleReceipt.aspx, changing the \"Center\" dropdown triggers a full page postback (AutoPostBack) that silently discards other unsaved fields (e.g. typed Patient Name) — fill Center-dependent flows LAST, or expect to refill. (2) Clicking a quick-add test button (e.g. \"CBC\") after filling Patient Name/Gender/Age can throw an unhandled server Runtime Error (yellow screen, customErrors=RemoteOnly hides details) — reproduce cause not fully isolated, treat as flaky/fragile, avoid unless task specifically needs it. (3) Patient Name field has a buggy client-side uppercase transform that duplicates text on programmatic `fill` (value became \"TEST PATIENTTest Patient\") rather than replacing — use small deliberate edits and verify the echoed value.",
+      "severity": "normal",
+      "how_to_fix": "Next session: ask user upfront for Statement/Doctors credentials before attempting; if same loop recurs with confirmed-correct creds, it's a genuine app bug worth flagging to the site owner rather than a browsing mistake."
+    },
+    {
+      "ts": "2026-07-15",
+      "kind": "gotcha",
+      "title": "RESOLVED: Statement/Doctors step-up login works fine with correct creds — it's per-user, not broken",
+      "content": "Follow-up to the earlier gotcha entry. The Statement.aspx/DoctorShare.aspx step-up login is NOT actually broken. \"Hassan Farooq\"/\"934\" never unlocked it (confirmed twice), but \"Sajid Hanif\"/\"377\" worked immediately on first try in a different Chrome profile (webdevbyahsaan) that already had a live session. So the gate is real per-user authorization (some accounts have Statement/Doctors access, some don't) — if a given user's creds loop back to /Accounts/UserLogin.aspx, don't assume it's an app bug; ask the user if that specific account is supposed to have access, or if they have another account that does.\nConfirmed page contents once in: Statement.aspx = all-time filterable sales ledger (Period/Consultant/Users/Center filters, \"Statement\"/\"Statement with Tests\"/\"Only Due Amount\"/\"Show All\"/\"Print by Lab No\"). DoctorShare.aspx (\"DOCTORS INCENTIVE\") = per-doctor commission config (Dr ID/Code/Name/Contact/Clinic + Routine% + Special% editable rates) with Print With/Without Detail incentive report generation for a date range.",
+      "severity": "low"
+    }
+  ]
+}

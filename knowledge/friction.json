@@ -1,0 +1,247 @@
+{
+  "click_text|RuntimeError": {
+    "op": "click_text",
+    "error_type": "RuntimeError",
+    "count": 74,
+    "last": "2026-07-30 14:35:34",
+    "sample": "no visible element with text \"Close\""
+  },
+  "navigate|Error": {
+    "op": "navigate",
+    "error_type": "Error",
+    "count": 63,
+    "last": "2026-07-28 16:10:01",
+    "sample": "Page.goto: net::ERR_SOCKS_CONNECTION_FAILED at https://ecargo.flydubai.com/\nCall log:\n  - navigating to \"https://ecargo.flydubai.com/\", waiting until \"domcontentloaded\"\n"
+  },
+  "download|TimeoutError": {
+    "op": "download",
+    "error_type": "TimeoutError",
+    "count": 4,
+    "last": "2026-08-01 00:13:39",
+    "sample": "Timeout 60000ms exceeded while waiting for event \"download\"\n=========================== logs ===========================\nwaiting for event \"download\"\n=================================================="
+  },
+  "click|RuntimeError": {
+    "op": "click",
+    "error_type": "RuntimeError",
+    "count": 32,
+    "last": "2026-07-31 23:22:36",
+    "sample": "no element with ref=117; re-run browser_elements"
+  },
+  "fill|RuntimeError": {
+    "op": "fill",
+    "error_type": "RuntimeError",
+    "count": 6,
+    "last": "2026-07-25 12:34:06",
+    "sample": "no element with ref=0; re-run browser_elements"
+  },
+  "type|RuntimeError": {
+    "op": "type",
+    "error_type": "RuntimeError",
+    "count": 13,
+    "last": "2026-07-30 14:31:47",
+    "sample": "no element with ref=363; re-run browser_elements"
+  },
+  "eval|Error": {
+    "op": "eval",
+    "error_type": "Error",
+    "count": 46,
+    "last": "2026-07-30 13:29:11",
+    "sample": "Page.evaluate: TypeError: Illegal invocation\n    at eval (eval at evaluate (:302:30), <anonymous>:1:374)\n    at eval (eval at evaluate (:302:30), <anonymous>:1:535)\n    at UtilityScript.evaluate (<ano"
+  },
+  "navigate|Exception": {
+    "op": "navigate",
+    "error_type": "Exception",
+    "count": 8,
+    "last": "2026-07-24 20:10:07",
+    "sample": "Page.goto: Connection closed while reading from the driver"
+  },
+  "snapshot|Error": {
+    "op": "snapshot",
+    "error_type": "Error",
+    "count": 12,
+    "last": "2026-07-27 01:34:49",
+    "sample": "Page.evaluate: Execution context was destroyed, most likely because of a navigation"
+  },
+  "fetch|Error": {
+    "op": "fetch",
+    "error_type": "Error",
+    "count": 1,
+    "last": "2026-07-11 15:14:22",
+    "sample": "Page.goto: net::ERR_NETWORK_CHANGED at https://aitoolsflow.com/app/api/api_voice_studio.php?action=get_elevenlabs_voices&page=1&search=&model_id=eleven_multilingual_v2&language=en&accent=american&gend"
+  },
+  "upload|Error": {
+    "op": "upload",
+    "error_type": "Error",
+    "count": 1,
+    "last": "2026-07-11 21:48:58",
+    "sample": "Locator.set_input_files: Cannot transfer files larger than 50Mb to a browser not co-located with the server"
+  },
+  "upload|TimeoutError": {
+    "op": "upload",
+    "error_type": "TimeoutError",
+    "count": 37,
+    "last": "2026-07-30 14:25:45",
+    "sample": "Locator.set_input_files: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"input[type=\\\"file\\\"]\").first\n    - locator resolved to <input multiple type=\"file\" tabindex=\"-1\" name=\"Filedata\" a"
+  },
+  "fetch|Exception": {
+    "op": "fetch",
+    "error_type": "Exception",
+    "count": 1,
+    "last": "2026-07-11 21:55:41",
+    "sample": "BrowserContext.new_page: Connection closed while reading from the driver"
+  },
+  "press|Error": {
+    "op": "press",
+    "error_type": "Error",
+    "count": 3,
+    "last": "2026-07-30 13:56:13",
+    "sample": "Keyboard.press: Unknown key: \"ctrl\""
+  },
+  "click_text|TypeError": {
+    "op": "click_text",
+    "error_type": "TypeError",
+    "count": 2,
+    "last": "2026-07-13 09:12:38",
+    "sample": "function takes exactly 5 arguments (1 given)"
+  },
+  "screenshot|TypeError": {
+    "op": "screenshot",
+    "error_type": "TypeError",
+    "count": 1,
+    "last": "2026-07-13 09:12:54",
+    "sample": "function takes exactly 5 arguments (1 given)"
+  },
+  "elements|TypeError": {
+    "op": "elements",
+    "error_type": "TypeError",
+    "count": 1,
+    "last": "2026-07-13 09:13:30",
+    "sample": "function takes exactly 5 arguments (1 given)"
+  },
+  "upload|RuntimeError": {
+    "op": "upload",
+    "error_type": "RuntimeError",
+    "count": 10,
+    "last": "2026-07-31 23:22:18",
+    "sample": "no file input for selector 'input[type=\"file\"]'"
+  },
+  "fetch|UnicodeDecodeError": {
+    "op": "fetch",
+    "error_type": "UnicodeDecodeError",
+    "count": 2,
+    "last": "2026-07-22 22:20:20",
+    "sample": "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"
+  },
+  "eval|Exception": {
+    "op": "eval",
+    "error_type": "Exception",
+    "count": 1,
+    "last": "2026-07-14 13:36:53",
+    "sample": "Page.evaluate: Connection closed while reading from the driver"
+  },
+  "read_text|Exception": {
+    "op": "read_text",
+    "error_type": "Exception",
+    "count": 1,
+    "last": "2026-07-14 20:11:58",
+    "sample": "Page.evaluate: Connection closed while reading from the driver"
+  },
+  "snapshot|Exception": {
+    "op": "snapshot",
+    "error_type": "Exception",
+    "count": 1,
+    "last": "2026-07-14 20:12:06",
+    "sample": "Page.evaluate: Connection closed while reading from the driver"
+  },
+  "request|ReadTimeout": {
+    "op": "request",
+    "error_type": "ReadTimeout",
+    "count": 2,
+    "last": "2026-07-14 20:22:25",
+    "sample": ""
+  },
+  "screenshot|TimeoutError": {
+    "op": "screenshot",
+    "error_type": "TimeoutError",
+    "count": 18,
+    "last": "2026-07-27 03:15:06",
+    "sample": "Page.screenshot: Timeout 30000ms exceeded.\nCall log:\n  - taking page screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n"
+  },
+  "solve_captcha|RuntimeError": {
+    "op": "solve_captcha",
+    "error_type": "RuntimeError",
+    "count": 2,
+    "last": "2026-07-20 23:25:42",
+    "sample": "no 2captcha API key — set env TWOCAPTCHA_API_KEY or write /root/browser-agent/.2captcha_key"
+  },
+  "navigate|TargetClosedError": {
+    "op": "navigate",
+    "error_type": "TargetClosedError",
+    "count": 5,
+    "last": "2026-07-30 23:25:58",
+    "sample": "Page.title: Target page, context or browser has been closed"
+  },
+  "fetch|RuntimeError": {
+    "op": "fetch",
+    "error_type": "RuntimeError",
+    "count": 1,
+    "last": "2026-07-21 02:42:14",
+    "sample": "URL triggers a file download, not a readable response — use browser_download for this URL"
+  },
+  "screenshot|RuntimeError": {
+    "op": "screenshot",
+    "error_type": "RuntimeError",
+    "count": 1,
+    "last": "2026-07-22 22:50:35",
+    "sample": "no element for screenshot selector '.pv-top-card-profile-picture'"
+  },
+  "execute:|Error": {
+    "op": "execute:",
+    "error_type": "Error",
+    "count": 1,
+    "last": "2026-07-23 15:52:18",
+    "sample": "Page.evaluate: TypeError: window.__ba.page_text is not a function\n    at eval (eval at evaluate (:302:30), <anonymous>:1:19)\n    at UtilityScript.evaluate (<anonymous>:309:18)\n    at UtilityScript.<an"
+  },
+  "read_text|TimeoutError": {
+    "op": "read_text",
+    "error_type": "TimeoutError",
+    "count": 2,
+    "last": "2026-07-24 11:41:19",
+    "sample": "Locator.inner_text: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator(\"#description-textarea\").first\n"
+  },
+  "switch_page|RuntimeError": {
+    "op": "switch_page",
+    "error_type": "RuntimeError",
+    "count": 1,
+    "last": "2026-07-24 22:33:48",
+    "sample": "no page index 2; have 2 (run browser_pages)"
+  },
+  "read_text|Error": {
+    "op": "read_text",
+    "error_type": "Error",
+    "count": 1,
+    "last": "2026-07-27 00:18:13",
+    "sample": "Page.evaluate: RangeError: Maximum call stack size exceeded\n    at t.Function.call (https://web-static.archive.org/_static/js/wombat.js?v=o9P2E1FK:21:54638)\n    at Function.toString (<anonymous>:40:29"
+  },
+  "navigate|RuntimeError": {
+    "op": "navigate",
+    "error_type": "RuntimeError",
+    "count": 2,
+    "last": "2026-07-30 14:55:22",
+    "sample": "Residential proxy 127.0.0.1:20000 is DOWN — refusing to launch (would leak the VPS IP). Bring the proxy up first."
+  },
+  "network|RuntimeError": {
+    "op": "network",
+    "error_type": "RuntimeError",
+    "count": 1,
+    "last": "2026-07-30 15:34:36",
+    "sample": "Residential proxy 127.0.0.1:20000 is DOWN — refusing to launch (would leak the VPS IP). Bring the proxy up first."
+  },
+  "wait|TargetClosedError": {
+    "op": "wait",
+    "error_type": "TargetClosedError",
+    "count": 2,
+    "last": "2026-07-30 23:25:52",
+    "sample": "Page.wait_for_timeout: Target page, context or browser has been closed"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "humancarelab:login",
+  "description": "Log into humancarelab.somee.com. The 'O K' submit button reports as a textbox in the a11y tree (not a real button), so click by selector/type not by visible text.",
+  "params": [
+    "username",
+    "password"
+  ],
+  "steps": [
+    {
+      "op": "navigate",
+      "url": "https://humancarelab.somee.com/"
+    },
+    {
+      "op": "fill",
+      "selector": "input[type=text]",
+      "text": "{{username}}"
+    },
+    {
+      "op": "fill",
+      "selector": "input[type=password]",
+      "text": "{{password}}"
+    },
+    {
+      "op": "click",
+      "selector": "input[type=submit], input[type=button]"
+    },
+    {
+      "op": "wait_for",
+      "text": "Login by::",
+      "timeout": 8000
+    }
+  ]
+}

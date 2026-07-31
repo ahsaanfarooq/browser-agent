@@ -1,0 +1,11 @@
+{
+  "domain": "hpanel.hostinger.com",
+  "entries": [
+    {
+      "ts": "2026-07-15",
+      "kind": "recipe",
+      "title": "Login with Google + reach Domains portfolio",
+      "content": "Hostinger login: go to https://auth.hostinger.com/login (NOT hostinger.com/login — that 404s). Click \"Log in with Google\" link. OAuth loads in the SAME tab (no popup) → Google account chooser. Click the desired account (malikahsaan634@gmail.com is already Google-signed-in on that profile) → redirects to https://hpanel.hostinger.com. hpanel is a heavy SPA: after redirect the snapshot is empty (just 2 imgs) for ~5-8s — wait/re-snapshot until nav renders. Success signal: heading \"Hi, <name>!\". To reach domains: click the \"Domains\" menuitem in the left nav (or navigate directly to https://hpanel.hostinger.com/domains). Domain table columns: Domain name / Status / Expiration date / Auto-renewal, each row has Renew / Manage / Actions buttons. Tabs: \"Owned domains\" vs \"Shared with you\"."
+    }
+  ]
+}

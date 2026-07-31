@@ -1,0 +1,12 @@
+{
+  "domain": "72.61.119.84",
+  "entries": [
+    {
+      "ts": "2026-07-15",
+      "kind": "gotcha",
+      "title": "Lab LIMS (port 4100) QA session findings summary",
+      "content": "Full QA pass done 2026-07-15. Key gotchas for future sessions: (1) /api/tests?search= only matches the test NAME, not CODE — searching \"CBC\" returns nothing, must search \"Complete\". (2) Save Receipt button has NO debounce/disable-on-click — rapid clicks create genuine duplicate receipts server-side (confirmed: 3 clicks = 3 receipts, labNo 15/16/17, identical patient+test). New-patient creation is accidentally protected by a DB unique constraint on mrNo (409 on dupe), but EXISTING-patient receipts have no such protection. (3) All Zod validation errors on POST /api/receipts (and likely other POSTs) return HTTP 500 instead of 400 — the error handler doesn't distinguish ZodError from real crashes. (4) Numeric inputs (Discount%, LumSum, Paid) that default to \"0\" don't clear on focus; clearing+retyping appends to the retained 0 (e.g. types \"100\" -> shows \"0100\"). (5) Doctor-search autocomplete dropdown in Sample Receipt never closes after a selection is made. (6) Receipt-form doctor/test search boxes re-fire their GET search on every unrelated re-render (missing/wrong useEffect deps) — repeated identical /api/doctors?search=X and /api/tests?search=X calls observed minutes apart with no typing. Positive: XSS payloads in Users.fullName and Receipt.patientName are correctly escaped everywhere (Users table, print report). RBAC is solid: reception nav hides Statement/Doctors/Users, direct route nav redirects, and API 403s correctly (/api/users, /api/reports/statement, /api/reports/doctor-incentive/:id). Share links: valid token public-renders correctly, invalid token -> clean \"not valid\" message + 404 JSON, no stack leakage.",
+      "severity": "high"
+    }
+  ]
+}

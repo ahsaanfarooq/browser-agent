@@ -1,0 +1,17 @@
+{
+  "domain": "mail.google.com",
+  "entries": [
+    {
+      "ts": "2026-06-26",
+      "kind": "recipe",
+      "title": "Compose + send an email (clean one-shot)",
+      "content": "navigate to https://mail.google.com/mail/u/0/#inbox (domcontentloaded). click_text('Compose'). elements(contains='recipients'|'subject'|'message body'|'send') to get refs. fill To with submit=true (commits it to a CHIP and closes the autocomplete dropdown — critical). fill Subject, fill Body. Send: click the Send ref, or focus body + press Control+Enter. Confirm with has_text('Message sent'). Verify in Sent folder if needed."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "gotcha",
+      "title": "Two-compose-window trap + ref drift",
+      "content": "Navigating with ?compose=new AND clicking Compose opens TWO compose dialogs; fields/clicks then scatter across them ('address Hi not recognized' = subject text landed in the wrong window's To field). Use exactly ONE; discard strays via the Discard-draft button. Also: the To autocomplete dropdown mutates the DOM and drifts stamped refs — always commit the recipient as a chip (fill submit=true) BEFORE filling subject/body. Send button label has invisible bidi chars, so click_text('Send', exact) may fail — ref-click or Ctrl+Enter."
+    }
+  ]
+}

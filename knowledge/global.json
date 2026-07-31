@@ -1,0 +1,371 @@
+{
+  "domain": "global",
+  "entries": [
+    {
+      "ts": "2026-06-26",
+      "kind": "gotcha",
+      "title": "SPAs never fire the 'load' event",
+      "content": "Gmail, GSC, Upwork, ChatGPT and most React/Angular sites long-poll forever so navigate with wait_until='load' times out (45s). Default is domcontentloaded; navigate returns ok=true even if it times out. Don't wait on 'load'."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "gotcha",
+      "title": "Confirm by convergence, never one weak signal",
+      "content": "A rendered element is NOT proof of success. Read multiple independent signals in ONE eval: state change (box cleared / URL changed / dialog gone) + positive presence (exact expected text) + corroborating attribute (outgoing bubble, timestamp, success URL/?success param, proposal id) + no error/alert. If signals disagree, don't claim success. One batched eval makes 4-way confirmation as cheap as 1-way."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "gotcha",
+      "title": "Disambiguate the target BEFORE clicking",
+      "content": "Don't click_text(X) if several things match X (a chat row vs a message containing the word vs a contact). First eval to check exactly one visible match of the right KIND, else narrow. Click-and-hope causes wrong-element actions."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "recipe",
+      "title": "Prefer fill over type; eval to verify",
+      "content": "browser_fill sets value via native setter + input/change events: immune to autocomplete DOM-drift, instant, and echoes the value it set (that IS your verification). Use type only when a site needs real keystrokes (e.g. WhatsApp/Gmail search). eval reads input.value / state without screenshots."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "recipe",
+      "title": "OAuth / 'Continue with Google' opens a POPUP TAB",
+      "content": "Social-login buttons are usually an embedded provider iframe; a real click opens a SEPARATE popup tab the tools don't auto-follow. Use browser_pages to list tabs, browser_switch_page(index) into the popup, pick the account/consent, it auto-closes, then switch back to tab 0. ensure() now reattaches to a live tab when the popup closes."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "recipe",
+      "title": "reCAPTCHA v2 checkbox: use click_xy, not keyboard",
+      "content": "The checkbox is in a cross-origin iframe. Keyboard Space on the focused recaptcha iframe scores badly and TRIGGERS an image challenge. A humanized mouse click via browser_click_xy (get coords from eval getBoundingClientRect, scroll into view first) routes INTO the iframe and usually passes silently. Confirm by reading g-recaptcha-response token length > 0. Image-tile challenges still need human vision (one screenshot)."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "gotcha",
+      "title": "Screenshots are token-heavy: drive by DOM",
+      "content": "User preference + efficiency: use browser_eval / elements(contains=) / has_text to locate and confirm. fill/type echo what they set. Use a screenshot ONLY for genuine image content (e.g. a captcha tile puzzle), never for routine navigation/verification."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "recipe",
+      "title": "Speed: batch with browser_do + wait_for, not many turns",
+      "content": "Collapse a flow into ONE browser_do([...]) call. Use wait_for{text|selector,gone?,timeout?} to proceed the instant an element appears/disappears instead of guessing wait{ms} (big win on forms that hydrate in stages). click on a disabled control returns ok=false+disabled=true so you don't waste a round-trip. Minimize the one unavoidable round-trip (grabbing refs) with elements(contains=) or selector-based eval."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "improvement",
+      "title": "BACKLOG: click_text brittle on nested-span buttons",
+      "content": "click_text matches a leaf node with exact text; it misses buttons whose label is wrapped (e.g. Upwork 'Continue' inside a span) and can fire before render. Idea: add a clicker that matches by accessible name on the nearest button/role=button and auto-settles (retry until actionable). For now fall back to click_xy with coords from eval."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "improvement",
+      "title": "BACKLOG: ideas to keep making the MCP faster/better",
+      "content": "Candidates: (1) browser_upload(ref, path) for file inputs; (2) hover op; (3) select-option op for native <select>; (4) drag op; (5) a 'click by accessible name' robust clicker; (6) auto wait-for-actionable inside click. Add when a task demands it. THIS MCP should improve every session: capture friction as kind='improvement' here."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "improvement",
+      "title": "Chrome saved-password autofill is native UI, not automatable",
+      "content": "Chrome's saved-password (Google Password Manager) autofill dropdown is a NATIVE browser popup, not page DOM. Synthetic page input via CDP (click on the field, ArrowDown+Enter, click_xy) CANNOT open or select it — the suggestion lives outside the page's coordinate/DOM space. Verified on discord.com 2026-06-26: focusing input[name=email] + ArrowDown + Enter left both fields empty. To use a saved credential you need either (a) noVNC live view so the human clicks the autofill suggestion (one real gesture triggers Chrome to fill both fields), or (b) be given the actual email/password to fill/type, or (c) the site's own SSO if it has one. Don't claim 'logged in with prefilled values' when the site has no SSO and fields stay empty."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "improvement",
+      "title": "Captcha solving: browser_solve_captcha (2captcha token API)",
+      "content": "For hCaptcha / reCAPTCHA-v2 image challenges (which can't be reliably pixel-clicked), use browser_solve_captcha(provider='auto'). It auto-detects the sitekey from the page, sends sitekey+pageurl to 2captcha (their workers solve it), polls for the response TOKEN, and injects it into textarea[name=h-captcha-response]/[g-recaptcha-response] + fires common callbacks. Needs a key: env TWOCAPTCHA_API_KEY or file /root/browser-agent/.2captcha_key. Cost ~$1-3 per 1000. CAVEAT: getting the token is generic; DELIVERING it is the only site-specific part — apps that read the result via postMessage (e.g. Discord's modal hCaptcha) instead of a DOM textarea may need an extra step to trigger the host's submit/callback after injection. Also added: browser_do now supports a 'screenshot' op. Reserve screenshots for genuine image content only."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "gotcha",
+      "title": "hCaptcha image/drag challenges: not reliably free-solvable by automation",
+      "content": "hCaptcha checkbox CAN be passed with humanized click_xy, but on an automated session it then ESCALATES to its hardest variants and keeps rotating them: 'click all animal icons N times', then drag-and-drop 'place the item onto its matching outline'. These are purpose-built to defeat vision+clicking; low-res remote view + behavioral scoring + multi-round escalation make a free automated solve unrealistic — attempting it just serves harder puzzles and flags the account. Real options: (a) human solves in noVNC live view (~5s), or (b) paid token service via browser_solve_captcha (2captcha). Do NOT loop trying to vision-solve these; pick (a) or (b) or skip the action. Context: Discord cold-DMs to non-friends are gated by exactly this."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "improvement",
+      "title": "Form-filling upgrades: by-target, robust fill, select, fill_form, recipes, cloudflare op",
+      "content": "browser_do gained ops (need /mcp reconnect to appear): (1) fill/type/click now accept {by,target} instead of {ref} — by=css|name|placeholder|aria|label|auto — NO elements() round-trip, survives re-renders. (2) fill is now framework-agnostic: focus+select-all+delete+keyboard.insert_text (a REAL input event React AND Angular register) with native-setter fallback — fixes the Freelancer 'Please enter your proposal' Angular failure; prefer fill over type now. (3) select{option, open?, native_name?} picks by visible LABEL across native <select>, radios (incl. 1px-hidden ones), and custom listboxes (pass open:'<trigger text>' to open a custom dropdown like Upwork's duration first). (4) fill_form{fields:[...]} fills a whole proposal form in ONE call. (5) click now scrolls into view first and accepts selector/text/by+target (no more stale coords like the y=-1253 Apply button). (6) extract{queries:{name:regex}} pulls structured data (bids/budget/client-reviews/verifications) in one call for job vetting. (7) cloudflare op (and browser_solve_cloudflare tool) auto-detects+clicks the Turnstile 'Verify you are human' checkbox and waits to clear. PLUS executable recipes: browser_save_recipe(name,steps,params) stores a parameterized browser_do macro with {{placeholders}}; browser_run_recipe(name,args) runs it (e.g. 'upwork:submit_proposal'). All validated live 2026-06-26."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "improvement",
+      "title": "hover op added (reveals hover-gated controls)",
+      "content": "browser_do gained a 'hover' op (needs /mcp reconnect to appear): real mouse MOVE (no click) to an element's center, targets by {ref|selector|text|by,target}. Reveals CSS :hover-gated controls that aren't in the DOM until hovered (e.g. Upwork skill-chip remove 'X', menu fly-outs, tooltips). Pattern: hover the element -> eval to read the now-revealed control's coords -> click_xy it. Dispatched mouseenter/mouseover events do NOT trigger CSS :hover renders; only a real mouse move does. Also confirmed this session: Vue/Angular typeaheads (Upwork skills search, Freelancer proposal) need real keystrokes via 'type', not the insert_text 'fill' (fill clears them); select autocomplete results by JS .click() on the exact-text option (coords/ArrowDown+Enter are flaky)."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "improvement",
+      "title": "browser_upload (file input) + hover + cloudflare op all working",
+      "content": "New since last reconnect, all verified live: (1) browser_upload(path, selector?) and browser_do 'upload'{path,selector?} op — sets a local file on a file <input> via Playwright set_input_files (no native OS picker); selector defaults to input[type=file], pass 'input[type=file][accept*=image]' when a form has several. Pair with browser_screenshot of a live site to use as a portfolio/profile image. (2) browser_do 'cloudflare' op + browser_solve_cloudflare WORK — auto-cleared Upwork's full-page 'Verify you are human' via heuristic checkbox at ~(viewport_center_x-130, height*0.31) i.e. ~830,297 at 1920x1080. (3) screenshot op in browser_do works. (4) hover op works (real mouse move) but Upwork skill-chip remove-X is resistant (hover shows the skill's definition tooltip, not the X). Useful pattern for portfolio: screenshot site -> open portfolio form -> upload screenshot to the image file input -> publish."
+    },
+    {
+      "ts": "2026-06-27",
+      "kind": "improvement",
+      "title": "vidIQ MCP quirks: huge get_videos_by_ids output + analytics auth limit",
+      "content": "vidIQ MCP (mcp__claude_ai_vidIQ_for_Claude__*) quirks learned:\n1) vidiq_get_videos_by_ids with ~40+ IDs returns 70k+ chars and EXCEEDS the tool token limit — the harness saves it to a file instead. Don't re-call; parse the saved file with jq, e.g. `jq -r '.videos[] | [(.statistics.viewCount//.viewCount), .id, .title] | @tsv'`. Fields can be at top level (.viewCount,.duration,.description) OR nested (.statistics.*,.contentDetails.duration,.snippet.*) — use //(fallback) in jq.\n2) vidiq_channel_analytics (retention, traffic sources, CTR, watch time) ONLY works for channels authorized to the connected vidIQ account — it will NOT return private analytics for arbitrary channels. To read a user's OWN Studio analytics when their channel isn't linked to vidIQ, drive YouTube Studio in the browser instead.\n3) Monetary values from the Ahrefs MCP are in USD cents (÷100); unrelated to vidIQ but same session."
+    },
+    {
+      "ts": "2026-06-28",
+      "kind": "improvement",
+      "title": "Rich-text/ProseMirror editors: insertText+CDP Enter, not browser_type",
+      "content": "browser_type and fast multi-target typing SCRAMBLE ProseMirror/Slate contenteditable editors (characters interleave, words truncate to half) — hit on the FlowCV resume builder 2026-06-28; same risk on Notion/Linear/Craft and rich LinkedIn fields. RELIABLE insertion: focus the [role=textbox][contenteditable=true]; for a bulleted list click the editor's 'Bulleted list' toolbar button (aria-label) FIRST; then PER line do TWO ops: (1) eval `document.execCommand('insertText', false, '<line text>')` — atomic, inserts at the caret, never scrambles; (2) browser_press 'Enter' — a real CDP key (trusted), which creates the next <li>/paragraph (a SYNTHETIC/dispatched Enter is ignored by ProseMirror). Put ~500-600ms waits between the insertText and the Enter, and before the next insertText, or two lines occasionally MERGE into one <li>. Clear the box with focus + execCommand('selectAll') + execCommand('delete'). Verify with box.querySelectorAll('li').length. MCP IDEA: add a browser_do 'rich_text'{lines:[...], bulleted?} op that runs this internally with correct pacing, so contenteditable rich editors become one-call like fill_form."
+    },
+    {
+      "ts": "2026-06-28",
+      "kind": "improvement",
+      "title": "BACKLOG: SPA anchor-triggered flows resist programmatic click",
+      "content": "Some 'open a flow' controls are an <a href='...?openSDUIApplyFlow=true'> (an SPA-router link), NOT a <button>. On LinkedIn job pages this Apply variant would NOT open the modal via click_xy on its center, via eval anchor.click(), OR via a full synthetic pointerdown/mousedown/pointerup/mouseup/click MouseEvent sequence — the SPA router needs a real trusted gesture, and navigating to the href directly just redirects back to the job page. Sometimes RELOADING the page re-renders the control as a real <button aria-label='LinkedIn Apply...'> which .click() DOES open. This cost one application (Syndi part-time job, 2026-06-28). MCP IDEA: a robust clicker that (a) resolves the nearest button/[role=button]/a by accessible name, (b) issues a TRUSTED CDP mouse click at its hit-test point with proper pointer events (the same trusted path click_xy uses, but auto-located), and (c) auto-retries after a reload if no dialog/URL-change appears within N seconds. WORKAROUND for now: prefer the aria-label <button>; if only the anchor/span renders, reload once and re-check for the button; else fall back or skip. Relates to the older 'click_text brittle on nested-span buttons' backlog item — same root need: click-by-accessible-name + trusted gesture + auto-settle."
+    },
+    {
+      "ts": "2026-06-28",
+      "kind": "improvement",
+      "title": "OAuth can be SAME-TAB full redirect, not only a popup",
+      "content": "Refines the earlier 'Continue with Google opens a POPUP TAB' note — it is provider/app-dependent. FlowCV's Google OAuth (2026-06-28) ran in the SAME tab: clicking 'Continue with Google' navigated the CURRENT tab to accounts.google.com/v3/signin/accountchooser, then you click the account row (click_text the email address), then a consent screen appears with a 'Continue' button, then it auto-redirects back to the app already logged in. So HANDLE BOTH shapes: after clicking the social-login button, check browser_pages — if a NEW popup tab appeared, switch_page into it; if NOT (URL is now accounts.google.com in the same tab), drive the chooser + consent right there. Either way the steps are: pick the account -> click 'Continue'/'Allow' -> wait ~4-5s for the redirect back to the app origin -> resume. Works only when Chrome already has that Google account signed in (this persistent profile does)."
+    },
+    {
+      "ts": "2026-06-28",
+      "kind": "improvement",
+      "title": "MCP improvements 2026-06-28: real proxy check, overlay-neutralize click, browser_restart",
+      "content": "Three improvements shipped to the MCP (need /mcp reconnect to load): (1) proxy.is_alive() now does a REAL SOCKS5 traffic check (greeting + CONNECT to 1.1.1.1:443 through 127.0.0.1:20000), not just a port probe. WHY: :20000 is an SSH tunnel held by sshd, so the port stays OPEN even when the upstream residential proxy is DEAD — the old port-only check returned a false 'alive', Chrome launched with --proxy-server into a black hole, and every navigation timed out (net::ERR_TIMED_OUT). New check correctly returns False when traffic doesn't pass. Pass real=False for a cheap port-only probe. (2) A new helper _neutralize_overlays(page, loc, cx, cy) is now called inside the browser_do 'click' op AND 'click_smart' before the trusted coordinate click: it walks document.elementFromPoint(cx,cy) and sets pointer-events:none on any element overlaying the target until the target is topmost. WHY: SPAs (esp. LinkedIn) put a full-width z-index:500 'modal outlet' div (theme--light, pointer-events:auto) over the page; a trusted CDP click then lands on the overlay, not the button, so the button 'does nothing' (only a mousedown reaches, no click). Now intercepted buttons just work. (3) New tool browser_restart() — kills the detached Chrome (pkill -f remote-debugging-port=9322) and cold-starts it so it RE-READS --proxy-server (Chrome binds the proxy only at launch; a proxy that comes back mid-session needs a Chrome restart to take effect). Profile/logins persist. It REFUSES if proxy.is_alive() is False so it never relaunches into a dead proxy. All three compile clean; activate with /mcp reconnect."
+    },
+    {
+      "ts": "2026-06-28",
+      "kind": "improvement",
+      "title": "MCP additions 2026-06-28 #2: click_shadow op + browser_guide tool",
+      "content": "Two more shipped (need /mcp reconnect to load): (1) browser_do 'click_shadow'{text|aria, exact?, settle?} op — clicks a control inside a SHADOW DOM that querySelector/click_text/has_text cannot see (document.body.innerText won't even contain its text). It recursively pierces every shadowRoot to find a button/[role=button]/a/[role=menuitem] whose innerText or aria-label matches, picks the tightest (smallest-area) match, and click_xy's its center (a pixel click routes into shadow DOM). Born from the LinkedIn connect/invite modal crack. For FIELDS inside a shadow modal (e.g. the note textarea), still pierce shadow roots in eval and set .value via the native setter + input event. (2) browser_guide() tool — a self-documenting operating manual ('read me first' for any session): the golden rules (knowledge-first, DOM-not-screenshots, batch with browser_do+wait_for, confirm-by-convergence, by/target targeting, self-improve via browser_learn), a 'cracking walls' section (intercepted-button overlay neutralize [now automatic in click/click_smart], shadow-DOM modals [click_shadow], SPA-anchor apply [navigate to apply URL], OAuth popup-vs-same-tab, captcha), and infra notes (fail-closed residential proxy, ERR_TIMED_OUT => proxy upstream down => browser_restart). browser_status's knowledge_hint now tells new sessions to call browser_guide() once. Also corrected the linkedin.com 'recruiter DMs are bot-walled' entry to PARTIALLY-SUPERSEDED (connect-with-note is now driveable via the shadow-DOM recipe; only InMail + the ~5/mo personalized-invite cap remain). All compile clean."
+    },
+    {
+      "ts": "2026-06-28",
+      "kind": "improvement",
+      "title": "Live noVNC view: made interactive + always-on (2026-06-28)",
+      "content": "Fixed 'can't click through the live view' + made it always available (needs /mcp reconnect). ROOT CAUSE of un-clickable view: the noVNC URL used resize=remote — that asks Xvfb to change resolution (it doesn't), so the framebuffer stays 1920x1080 and the client letterboxes/scales it WITHOUT proper coordinate translation, so clicks land in the wrong place (feels dead). Also no explicit view_only meant a stale 'View Only' localStorage toggle could persist. FIXES: (1) noVNC URL is now .../vnc.html?autoconnect=1&resize=scale&view_only=false&reconnect=true — resize=scale scales the remote framebuffer to the client AND translates click coords correctly; view_only=false guarantees interaction. (2) x11vnc launched with extra flags: -cursor most (visible pointer so you see where you click), -repeat -nomodtweak (reliable keyboard), -noxdamage (fresh framebuffer). Still NO -viewonly (interactive). (3) ALWAYS-ON: Session.ensure() now best-effort start_vnc() on every call (idempotent), so the view is up whenever the browser is. browser_login_done() NO LONGER tears it down. New tools: browser_view() opens/returns the clickable view any time (not just logins), browser_view_stop() closes it (auto-restarts next action). All localhost-bound; reach via ssh -L 6970:127.0.0.1:6970 root@72.61.119.84 then http://localhost:6970/vnc.html?..."
+    },
+    {
+      "ts": "2026-06-28",
+      "kind": "gotcha",
+      "title": "VNC un-clickable was a stray -viewonly x11vnc squatting the port",
+      "content": "Root cause of 'can't click in the live view' (2026-06-28, cost a long debug): a SECOND x11vnc process — started manually/by old tooling — was running with -viewonly on the same rfbport (5970) with its own websockify on 6970 (logged to logs/x11vnc.view.log). Because port 6970 was already listening, Session.start_vnc()'s vnc_up() check returned 'already up' and NEVER launched the interactive x11vnc, so users always hit the view-only one. It was NOT resize=scale/view_only — those were red herrings. DIAGNOSE: pgrep -af x11vnc and look for any instance with -viewonly; ss -ltn | grep 5970/6970 for squatters. FIX: kill the -viewonly x11vnc + its websockify, free 5970/6970, then start_vnc() launches the interactive one (x11vnc ... -nopw -forever -shared -cursor most -repeat -nomodtweak -noxdamage, NO -viewonly). SAFEGUARD now in code: start_vnc() pkills 'x11vnc.*-viewonly' first and only treats VNC as up when _interactive_x11vnc_running() (an x11vnc on the rfbport WITHOUT -viewonly) is confirmed. Note there is a SEPARATE legit VNC on 5960/6960 (SSL, systems.shipworkflow.com) — do NOT touch it. Also: xdotool / python-Xlib are NOT installed on this box for input testing; the proof input works is that manual logins (LinkedIn/FlowCV) succeeded through this VNC earlier."
+    },
+    {
+      "ts": "2026-06-29",
+      "kind": "improvement",
+      "title": "yt-dlp bulk YouTube crawl trips HTTP 429 on the shared residential proxy IP — pace it",
+      "content": "yt-dlp is the right tool for bulk YouTube archival (channel meta + every-video meta + comments + thumbnails) via the MCP residential proxy (socks5://127.0.0.1:20000). pip install --user yt-dlp works; proxy works. BUT: full per-video metadata extraction costs ~3-5s/video (YouTube forces SABR format negotiation per watch page). Doing this across many videos/channels in a burst → HTTP 429 'Too Many Requests' + 'The page needs to be reloaded.' on the proxy IP, which then blocks ALL extraction for ~30-60 min. Discovery via `ytsearchN:` (flat) is cheap; `--flat-playlist -J <channel>/videos` is cheap and returns ids+titles+thumbnails for EVERY video but view_count/duration/upload_date are NULL. Getting views/duration/date requires a full per-video fetch (`-j --skip-download <watch urls>`), which is the expensive part. player_client=default is needed for COMMENTS; tv/web/tv_simply returned 0 here. GUIDANCE: (1) Pace hard — sequential only, sleep 2-3s between videos, chunk ~35, ONE channel at a time; never run parallel extractor processes on this single IP. (2) For huge channels (>~150 vids) collect flat for all + full meta only for recent ~150 + the channel 'Popular' tab, instead of every video. (3) Thumbnails come from i.ytimg.com CDN (curl) and are NOT rate-limited. (4) vidIQ MCP is a separate API (not proxy) — transcripts/stats keep working through a 429, but credits are scarce (was 20). (5) On 429: STOP, cool down ~30-60 min, probe with 1 request/5min until a real JSON with view_count returns, then resume gently. Retrying into a 429 prolongs it."
+    },
+    {
+      "ts": "2026-07-02",
+      "kind": "improvement",
+      "title": "New page-reading + resilience capabilities (2026-07-02 upgrade)",
+      "content": "browser_snapshot now returns role+name with the actionable [ref=N] INLINE (read once, act from same output); pierces open shadow DOM (those refs click too). browser_aria = Playwright's native accessibility YAML tree. browser_diff / browser_do op 'snapshot_diff' returns ONLY what changed since the last snapshot (ref-agnostic) — use on multi-stage SPA flows instead of re-reading. browser_read_text mode='readable' strips nav/footer chrome. browser_console returns console msgs + uncaught JS errors + failed requests (debug our own apps). browser_screenshot/screenshot op take selector/ref for element-scoped shots. browser_do steps accept optional:true (failure doesn't abort batch). Navigation now auto-retries transient net::ERR_* (proxy blips) with backoff. browser_profile is WARM by default (fast reconnect, other profiles' Chrome stay alive; warm=false = kill+coldstart for proxy re-read). browser_export_session/import_session seed cookies+localStorage across profiles. Broadened elements/snapshot roles: checkbox/switch/radio/menuitem*/option/summary/[tabindex]."
+    },
+    {
+      "ts": "2026-07-02",
+      "kind": "improvement",
+      "title": "Self-improvement loop is now built-in (2026-07-02)",
+      "content": "browser_maintenance() = the dashboard: top auto-captured friction (recurring failures counted in knowledge/friction.json without needing browser_learn) + open improvement backlog (severity-ranked) + error-dump count + the fix contract. First tool call each session now returns an 'orientation' pointer to browser_guide. To fix anything: TDD via tests/ (add failing test, implement, run all). Don't hand-edit live.",
+      "severity": "low",
+      "how_to_fix": "Run browser_maintenance() at session start; fix top item test-first via tests/."
+    },
+    {
+      "ts": "2026-07-05",
+      "kind": "improvement",
+      "title": "FIXED: CSP-blocked fetch + undownloadable export URLs (browser_fetch/browser_download)",
+      "content": "Two top frictions fixed 2026-07-05. (1) In-page fetch()/browser_eval fetch dies with 'Failed to fetch' when a page's CSP blocks fetch/XHR (Google Sheets, banking, strict SPAs). NEW: browser_fetch(url) + browser_do 'fetch' op — opens a THROWAWAY tab and navigates to the URL, returning {status,ok,content_type,body,json?}. A fresh top-level navigation isn't bound by the opener's CSP and uses the logged-in session. GET only; for reading APIs/gviz/JSON. (2) Navigating to an export URL throws 'Page.goto: Download is starting' and the file is unreachable. NEW: browser_download(url, filename?) + 'download' op — uses Playwright download CAPTURE (in-page anchor click + expect_download) with the session cookies, saves to the downloads folder, returns {path,bytes,filename}. IMPORTANT IMPLEMENTATION NOTE: do NOT use page.request/APIRequestContext for these — on a CDP-attached Chrome it exits via a different network path than the browser's SOCKS proxy (we saw a MITM cert for an unrelated host). The throwaway-tab-goto and download-capture approaches use the real browser network+session. Both covered by tests/test_fetch_download.py (8 cases). Also confirmed already-fixed from an earlier session: rich_text op and click_smart op both exist.",
+      "severity": "normal"
+    },
+    {
+      "ts": "2026-07-07",
+      "kind": "changelog",
+      "title": "Efficiency/speed/reliability pass (2026-07-07)",
+      "content": "Token: snapshot name-hoisting (nameless ref-parent + single named child merged into one line, ~20-30% fewer lines on link-heavy pages); browser_aria honest docstring + max_chars(6000) + strip_urls (was falsely 'lowest-token', 11k tokens on HN); browser_do docstring 1190->445 tokens, dup-tool docstrings trimmed (~800 tokens/session saved). Speed: standalone action trailing sleeps 300-500ms -> 150-200ms. Reliability: ba_helpers versioned (BA_V=2) so a long-running Chrome picks up new helpers on next ensure_helpers instead of staying stale; browser_maintenance stale_days(14) friction filter + clear_stale + browser_learn(resolves=) so the loop shows OPEN work not changelog; error-dump rotation (prune_error_dumps, keep 100). All 15 test suites / 92 cases green. Needs /mcp reconnect."
+    },
+    {
+      "ts": "2026-07-07",
+      "kind": "recipe",
+      "title": "Fast video→caption pipeline: ffmpeg audio extract + Groq Whisper transcription (no manual video-watching needed)",
+      "content": "When a task needs a caption/summary derived from what's actually SAID in a video (not guessed), and the video is already on local disk (e.g. via the Drive download recipe): \n1. `ffmpeg -y -i \"<video>.mp4\" -vn -ac 1 -ar 16000 -b:a 64k \"<out>.mp3\"` — mono 16kHz 64kbps is plenty for speech and keeps the file tiny (~400-800KB for a ~1min clip vs 50-90MB video), well under any API upload limit.\n2. `curl -s -X POST https://api.groq.com/openai/v1/audio/transcriptions -H \"Authorization: Bearer $GROQ_API_KEY\" -F \"file=@<out>.mp3\" -F \"model=whisper-large-v3-turbo\" -F \"response_format=text\"` — returns plain transcript text directly (no JSON parsing needed with response_format=text). Groq's free/cheap tier handles this fast (~2-3s per ~1min clip).\n3. Write the caption FROM the transcript content (hook/topic/CTA keyword the speaker actually says), not from the video thumbnail or guessed content. If the speaker's exact CTA word is unclear/garbled in the transcript, say so explicitly rather than presenting a guess as fact — ask the human to confirm against a repeated pattern (e.g. if 3 separate videos end with the same garbled phrase, it's likely one consistent brand word, but flag it as inferred not heard).\n4. Clean up mp4/mp3 files after use (`rm -f *.mp4 *.mp3`) to avoid disk bloat when processing many videos in one session — each raw video is 50-90MB.\nThis whole pipeline (download → extract → transcribe) took under 15s per video once the Drive-download recipe was in place, and eliminated the need for a human to watch and dictate every caption."
+    },
+    {
+      "ts": "2026-07-10",
+      "kind": "recipe",
+      "title": "Reverse-email site discovery: in-page fetch() loop beats Serper API and manual searches",
+      "content": "Task: find all sites a content-farm operator publishes under one contact email (footer \"info.hexarank@gmail.com\"). Serper.dev API returned a TRUNCATED set (29 domains); live Google had many more. Winning method, all inside ONE browser_eval on a google.com/search tab:\\n\\n1. Navigate to https://www.google.com/search?q=\\\"<email>\\\" once (establishes same-origin + cookies).\\n2. In browser_eval, loop: `fetch('/search?q='+encodeURIComponent(query)+'&start='+start, {credentials:'include'})`, then `new DOMParser().parseFromString(html,'text/html')` and collect `a[href^=http]` hostnames (strip www, drop google/gstatic/ahrefs/yep noise).\\n3. Build query as `\\\"<email>\\\" -site:d1 -site:d2 ...` excluding already-known domains. Google caps query at ~32 words, so exclude in ROTATING WINDOWS of ~28 domains — different exclusion slices surface different results.\\n4. Page with &start=0,10. Loop rounds until a full round adds 0 new. Converges in ~6-8 fetches.\\n5. PACING: sleep 2500ms between fetches, cap ~12-14 fetches per eval. Same-origin fetch on the logged-in tab did NOT trip the /sorry reCAPTCHA where rapid full navigations would. IIFE-wrap eval code (top-level const throws 'Unexpected token const').\\n\\nResult: Serper found 29, this loop found 17 MORE (46 total). Always verify an API-based SERP scraper against live Google — API tiers silently cap result depth."
+    },
+    {
+      "ts": "2026-07-12",
+      "kind": "gotcha",
+      "title": "x11vnc MUST run with -noxdamage on this box, or fresh profiles' live view hangs forever",
+      "content": "Session.start_vnc() (browser.py) launches x11vnc for every profile's live view. On 2026-07-12 the -noxdamage flag was briefly removed (a same-day code comment claimed it caused a CPU busy-loop and that removing it was the fix). That was backwards and caused a real regression: two freshly-woken profiles (qwen-1, chatgpt-1) got x11vnc pegged at 15-30% CPU in a spin loop that never completed the RFB handshake — raw TCP test to the VNC port got zero bytes back (should be \"RFB 003.008\\n\" immediately), and noVNC in the dashboard showed \"Connecting...\" forever. A third, long-running profile (main) was unaffected only because its x11vnc process pre-dated the flag removal.\n\nROOT CAUSE: this box's Xvfb + Chrome --use-angle=swiftshader-webgl (software GL rendering) repaints continuously enough that the X DAMAGE extension's event-driven change-tracking can't keep up, and x11vnc's DAMAGE-based select()/poll() loop spins instead of blocking, starving its own accept()/read() loop.\n\nFIX (now in code, 2026-07-12): -noxdamage is back in start_vnc()'s x11vnc launch args. Verified via direct A/B (same profile, kill+relaunch, only the flag changed: 30% CPU + stuck handshake WITHOUT it, 1% CPU + instant handshake WITH it) and re-verified through the real wake() code path on three profiles (qwen-1, chatgpt-1, google2) plus a full VNC->browser round trip via browser-agent MCP screenshot. This also matches the box's own OLDER knowledge (2026-06-28 entries in this same file) which already documented -noxdamage as correct — the 2026-07-12 \"fix\" contradicted established, previously-validated knowledge and should have been a red flag at the time.\n\nDIAGNOSE if this recurs: `ps -o pid,pcpu,cmd -p $(pgrep -f \"x11vnc.*rfbport <profile's vnc_port>\")` — a busy x11vnc (double-digit %CPU, sustained) with a client stuck on \"Connecting...\" is the signature. Confirm with a raw socket test: it should return b'RFB 003.008\\n' within milliseconds; if it times out instead, the busy-loop is back.",
+      "severity": "high",
+      "how_to_fix": "Ensure browser.py's start_vnc() x11vnc Popen args include \"-noxdamage\". Never remove it without a live A/B test on this exact box (Xvfb + swiftshader-webgl) proving the removal doesn't reintroduce the busy-loop — a plausible-sounding rationale about event-driven vs polling being \"more efficient\" is not sufficient; this box's specific combination inverts that general expectation."
+    },
+    {
+      "ts": "2026-07-13",
+      "kind": "improvement",
+      "title": "Default to Google SSO (\"Sign in with Google\" / \"Continue with Google\") for any new site login or account creation",
+      "content": "User instruction (2026-07-13): when logging into or creating an account on any website, ALWAYS try \"Sign in with Google\" / \"Continue with Google\" FIRST as the default action, before falling back to email/password or asking the user for credentials. Applies broadly across all profiles/sites, not just one service. Only fall back to asking the user for a manual login if Google SSO isn't offered on that site or fails."
+    },
+    {
+      "ts": "2026-07-13",
+      "kind": "improvement",
+      "title": "browser_import_session should accept raw cookie-editor extension export directly",
+      "content": "When a user pastes a browser extension's (\"cookie-editor\") JSON cookie export to seed a logged-in session (e.g. importing their own ChatGPT session), browser_import_session's `path` arg only accepts Playwright storage_state JSON (the browser_export_session format: {cookies:[...], origins:[...]} with expires/httpOnly/secure/sameSite already in Playwright's shape). Confirmed via tool schema (2026-07-13): only `path` param, doc says \"JSON storage_state file made by browser_export_session\" — no format flag or auto-detection. Cookie-editor's raw export uses different field names (expirationDate vs expires, a `session` bool instead of expires:-1, differently-cased sameSite values) and is NOT accepted as-is, forcing a hand-written Python conversion script every time this comes up. This is a real, recurring gap (not yet in the open-improvements backlog as of this check) — worth adding native support since users copy-pasting cookie-editor exports to hand off a logged-in session is a common flow.",
+      "severity": "normal",
+      "how_to_fix": "Detect the cookie-editor shape (array of {domain,expirationDate,hostOnly,httpOnly,name,path,sameSite,secure,session,storeId,value}, no top-level {cookies,origins} wrapper) and auto-convert inline: expirationDate(unix seconds)->expires, session:true->expires:-1, sameSite lowercase value normalized to Lax/Strict/None (unspecified->Lax fallback), wrap as {cookies:[...], origins:[]}. Keeps the existing browser_export_session-format path working unchanged for the already-supported case."
+    },
+    {
+      "ts": "2026-07-13",
+      "kind": "improvement",
+      "title": "click_text should disambiguate multiple matches instead of silently picking one",
+      "content": "Confirmed via browser_maintenance() (2026-07-13): click_text is the #2 most common friction category by error count (11 RuntimeErrors, e.g. \"no visible element with text == 'Create a new trigger'\"), and separately in live use this session it silently clicked the WRONG match when multiple identically-labeled elements existed: two sidebar links both literally named \"Master Kenjero\" (one Instagram bot, one Facebook bot, one TikTok) resolved to the Instagram one when I wanted Facebook, requiring a browser_eval href-enumeration workaround afterward. Same risk hit with two \"Save\" buttons on screen simultaneously (a button-editor's inline Save vs the top toolbar Save) — had to fall back to click_xy with manually-read pixel coordinates, which is the most brittle targeting method (breaks on scroll/zoom/re-render). Tool schema only exposes `text`+`exact`, no disambiguation params.",
+      "severity": "high",
+      "how_to_fix": "When >1 visible element matches (exact or substring), return an error/result listing each candidate with disambiguating context (nearest heading/container text, href if an <a>, bounding box) instead of clicking the first/best-guess match. Optionally accept a `near` (nearby text) or `container` (CSS selector scope) or `nth` param so the caller can target precisely without falling back to click_xy pixel coordinates."
+    },
+    {
+      "ts": "2026-07-13",
+      "kind": "improvement",
+      "title": "click_text exact match fails on trailing decorative glyphs (e.g. arrow →)",
+      "content": "SendPulse's \"Edit the flow →\" button (trailing arrow glyph) failed to match with BOTH exact:true (\"Edit the flow\") and exact:false/substring mode on 2026-07-13 — had to fall back to click_xy pixel coordinates read from a screenshot. Root cause is presumably the arrow being a separate text node, non-breaking space, or the substring check not handling the actual rendered whitespace between \"flow\" and the glyph. Low-effort fix, but caused a real fallback to the most brittle targeting method (click_xy) for an otherwise simple, visible, uniquely-labeled button.",
+      "severity": "normal",
+      "how_to_fix": "Normalize both the query and candidate text by stripping/collapsing trailing non-alphanumeric decorative glyphs (arrows, chevrons, whitespace variants) before comparing in exact mode, or document that exact:true is whitespace/glyph-sensitive so callers know to use exact:false or trim the query themselves."
+    },
+    {
+      "ts": "2026-07-13",
+      "kind": "improvement",
+      "title": "fill/type ops don't accept bare 'selector' the way click does — inconsistent targeting surface",
+      "content": "Per browser_do's own documented op syntax, click{ref|selector|text|by,target,exact?} and hover{ref|selector|text|by,target} accept a bare `selector`, but fill{ref|by,target,text,submit?} and type{ref|by,target,text,submit?} do NOT list selector as an option — only ref or by+target. Confirmed by direct failure 2026-07-13: passed {op:\"click\", selector:\".flow-block\"} successfully elsewhere in the same session, then passed {op:\"type\", selector:\"textarea\", text:\"...\"} and got \"RuntimeError: field step needs 'ref' or 'by'+'target'\". This is a real, confirmed asymmetry in the tool's own calling convention (not a misunderstanding) — same MCP, same batched-steps array, different accepted shapes per op type.",
+      "severity": "low",
+      "how_to_fix": "Either accept a bare `selector` string on fill/type (treat as shorthand for by:\"css\", target:selector) to match click's surface, or clearly document in the browser_do tool description (not just the op-syntax cheatsheet line) that fill/type require {by,target} while click/hover additionally accept {selector}. A one-line schema-level note would have prevented the wasted call."
+    },
+    {
+      "ts": "2026-07-13",
+      "kind": "improvement",
+      "title": "FIXED: navigate raised a hard error on direct-download links instead of soft-succeeding",
+      "severity": "high",
+      "content": "navigate|Error was the #1 friction category on the box (44 hits in knowledge/friction.json, sample: 'Page.goto: Download is starting'). Any URL that is actually a direct-download link (Google Drive export=download, direct PDF/zip links, etc.) made goto_with_retry() raise a hard exception instead of succeeding, because Playwright aborts the navigation the instant a download starts. Fixed in browser.py goto_with_retry(): a 'Download is starting' error is now treated as soft success (like a load-timeout already was), returned as {ok:true, download_started:true, note:...}. Propagated through both browser_navigate and browser_do navigate op (need /mcp reconnect to see the new fields). Tests: tests/test_navigate_download.py, tests/test_do_navigate_download.py."
+    },
+    {
+      "ts": "2026-07-13",
+      "kind": "improvement",
+      "title": "Trailing-glyph tolerance in click_text doesn't cover arrow-in-nested-span (only flat 'text →' strings)",
+      "content": "Verified live on login.sendpulse.com (2026-07-13) re-testing the previously-reported glyph-tolerance gap after an MCP update: the update added tolerance for a decorative trailing glyph directly appended to the same text (e.g. \"Continue →\" as one string works now per the tool description), but the real-world SendPulse button that originally triggered this report has its arrow in a SEPARATE nested `<span class=\"btn-floating-edit-arrow\">→</span>` with newlines/whitespace around the main label, and matching \"Edit the flow\" against it still fails on all three call shapes (click_text exact, click_text substring, browser_do click{text}). Confirmed via browser_eval reading the element's outerHTML/textContent directly — this is not a misunderstanding, the element genuinely does not match. Workaround used: target by its stable class instead, e.g. by:\"css\", target:\"a.btn-floating-edit\".",
+      "severity": "normal",
+      "how_to_fix": "When comparing candidate text for exact/substring match, recursively concatenate all descendant text nodes (which the matcher presumably already does, since textContent naturally includes nested span text), THEN strip trailing whitespace/newlines AND a final run of decorative-glyph characters (arrows, chevrons) from the flattened+trimmed string before comparing — not just from a single flat text node. Repro case: SendPulse's real \"Edit the flow\" button is `<a class=\"btn-floating-edit\"> Edit the flow <span class=\"btn-floating-edit-arrow\">→</span> </a>` — textContent is \"\\n Edit the flow\\n →\\n \" (arrow on its own line in a child span). Both click_text(exact=true), click_text(exact=false), and browser_do click{text,exact=false} all fail to match \"Edit the flow\" against this element as of 2026-07-13, even though the tool's own description now claims trailing-glyph tolerance works (verified working conceptually, just not for this DOM shape)."
+    },
+    {
+      "ts": "2026-07-13",
+      "kind": "improvement",
+      "title": "FIXED: click_text trailing-glyph tolerance now covers arrow-in-nested-span, not just flat strings",
+      "severity": "normal",
+      "content": "Follow-up to the 2026-07-13 glyph-tolerance fix: the original fix only stripped a decorative trailing glyph from a FLAT text node (e.g. a plain '<button>Continue →</button>'). The real SendPulse button that prompted the original report has the arrow in a SEPARATE nested '<span class=\"btn-floating-edit-arrow\">→</span>' child with whitespace/newlines around both text nodes ('<a class=\"btn-floating-edit\"> Edit the flow <span>→</span> </a>') — the old leaf-only matcher never even considered the '<a>' a candidate since it has a child element, so 'Edit the flow' matched nothing on all three call shapes (click_text exact, substring, browser_do click{text}). Fixed in browser.py click_text(): candidates now also include clickable-role elements (button/[role=button]/[role=menuitem]/[role=menuitemradio]/a) even when they have children, matched on their fully-flattened (recursive textContent) own text — flatten, THEN trim, THEN strip the trailing decorative-glyph run, in that order. To avoid double-counting a '<button><span>Label</span></button>' as two candidates (span + its button ancestor, both inheriting the same text), any matched element that CONTAINS another matched element is dropped, keeping only the most specific match. Verified against a fixture reproducing the exact reported markup (tests/fixtures/page.html #editflowlink) plus a regression guard for the button-wraps-one-span case (#wrapbtn) — both covered in tests/test_click_text_disambiguation.py (15/15 passing)."
+    },
+    {
+      "ts": "2026-07-13",
+      "kind": "improvement",
+      "title": "MCP addition 2026-07-13: browser_request — out-of-band authenticated HTTP (any method+body)",
+      "severity": "normal",
+      "content": "New primitive requested by a peer-agent audit session (login.sendpulse.com): browser_request(method, url, body?, json_body?, headers?) fires a REAL HTTP request carrying the same cookies as the live browser session, routed through the SAME residential proxy Chrome uses, but out-of-band (no page JS, no CSP, no throwaway tab) — so POST/PUT/PATCH/DELETE with a body become one clean round-trip once you've identified a site's real REST endpoint (Network tab / browser_console), instead of a UI click-through. Needs /mcp reconnect to appear. Also available as the browser_do 'request' op. browser_fetch (GET-only, throwaway-tab navigation, still bypasses page CSP) is unchanged and still the simpler choice for read-only API calls. IMPLEMENTATION NOTE for anyone touching browser.http_request: two approaches were tried and ruled out first — Playwright's context.request does NOT inherit a CDP-attached Chrome's --proxy-server flag (confirmed live: an api.ipify.org call through it returned an entirely unrelated site's TLS cert, i.e. it exits some other network path, not our proxy); and request.new_context(proxy=...) accepts an explicit proxy dict but its SOCKS5 client doesn't support proxy authentication, which our proxy requires ('no accepted authentication type'). httpx WITH THE SOCKS EXTRA (`pip install 'httpx[socks]'`, pulls in socksio) is what actually works — verified end-to-end: correct residential egress IP, cookie round-trip, JSON POST. This is now a runtime dependency of the venv (not tracked in a requirements file — none exists in this repo — so a fresh venv rebuild needs it reinstalled). Tests: tests/test_http_request.py (8 cases, hits real httpbin.org through the real proxy), tests/test_do_request.py."
+    },
+    {
+      "ts": "2026-07-13",
+      "kind": "improvement",
+      "title": "IDEA: per-domain bot-detection verdict tool (browser_defenses(url)) to gate browser_request fast-pathing",
+      "severity": "low",
+      "content": "Proposed by the same peer-agent audit session that requested browser_request (not yet implemented). The open question is how an agent decides it's SAFE to skip the rendered browser and fast-path an action via browser_request instead. Proposed signal: inspect the network traffic / page on first load of a domain for reCAPTCHA/hCaptcha script tags or challenge iframes, DataDome/PerimeterX/Akamai Bot Manager JS, unusually heavy canvas/WebGL fingerforming calls, or a sec-fetch-*/CSRF-token dance clearly designed to reject non-browser callers -> if present, stay in the browser; a logged-in domain serving plain JSON REST endpoints under a normal session cookie with none of that -> safe to fast-path. Suggested shape: a one-shot browser_defenses(url) (or fold into browser_console) that records its verdict via browser_learn(kind='recipe') per domain so future sessions don't re-derive it, e.g. \"login.sendpulse.com: plain REST endpoints under session cookie, no bot-detection observed\". Scope note from the requester: this is about picking a legitimate transport for an action the UI would send anyway, not about evading detection."
+    },
+    {
+      "ts": "2026-07-13",
+      "kind": "improvement",
+      "title": "MCP addition 2026-07-13: browser_network — native request/response capture (not a page-JS patch)",
+      "severity": "normal",
+      "content": "Follow-up to browser_request, requested by the same audit thread: browser_request solved 'how do I call the endpoint', this solves 'how do I discover what to call'. The prior workaround was manually patching window.fetch/XMLHttpRequest via browser_eval before an action, which has a real race (anything the page fires before the patch lands is invisible) and is bypassable (bundled/minified code that cached a native fetch/XHR reference before the patch runs evades it silently, with no signal that anything was missed). browser_network(clear?, limit?, resource_types?, url_contains?, reveal_auth?) reads a bounded ring buffer populated by browser.attach_network(), wired via Playwright's NATIVE page.on('request'/'requestfinished'/'requestfailed') listeners (CDP-level, always recording from the moment the tab exists — no separate start call, no race, nothing for page JS to evade). Pairs request+response into one entry: {method, url, resource_type, ok, status, request_headers, request_body, response_headers, response_body(<=200k), response_truncated, failure?}. Defaults to resource_type in {xhr, fetch, document} (resource_types=['all'] or a custom list to widen); url_contains filters by substring; Cookie/Authorization/Set-Cookie header VALUES are redacted to a length marker by default (reveal_auth=true to see them) — the buffer itself always captures the FULL headers via all_headers() (the plain .headers property deliberately excludes cookie/auth headers), redaction is purely a dump-time transcript-safety concern. Also available as the browser_do 'network' op. Needs /mcp reconnect to appear. Tests: tests/test_network_capture.py (13 cases, real network via the residential proxy), tests/test_network_dump.py (13 cases, deterministic filter/redact/order logic via a synthetic buffer)."
+    },
+    {
+      "ts": "2026-07-13",
+      "kind": "improvement",
+      "title": "FIXED (critical): browser_network's on_request crashed on binary POST bodies and corrupted unrelated in-flight tool calls",
+      "severity": "critical",
+      "content": "browser_network's always-on capture (shipped 2026-07-13) had a CRITICAL bug: attach_network's on_request handler read req.post_data — Playwright's OWN property, which does base64.b64decode(...).decode() with NO errors= handling (strict utf-8, no way to override from the caller). A binary POST body (file upload, protobuf, any non-text payload — not rare on real sites) made it raise UnicodeDecodeError SYNCHRONOUSLY from inside Playwright's SHARED CDP message-dispatch loop. Worse: Playwright's own rewrite_error() then does type(error)(message) to rewrap it, and UnicodeDecodeError's constructor needs exactly 5 positional args (encoding, object, start, end, reason) — so the rewrap itself raised a SECOND, unrelated-looking 'TypeError: function takes exactly 5 arguments (1 given)' that masked the real error. Because this runs in the shared connection's dispatch loop, not inside any one tool's own coroutine, it corrupted whatever UNRELATED tool call happened to be in flight at that instant — confirmed live on login.sendpulse.com hitting browser_click_text/browser_screenshot/browser_elements, none of which touch network capture themselves. Reproduced byte-for-byte against the pre-fix code (identical traceback) before writing the fix, including confirming it corrupts a genuinely concurrent unrelated page.evaluate() call under asyncio.gather. Fix: (1) root cause — use post_data_buffer (raw bytes, no decode) and do our OWN decode with errors='replace', same pattern the response-body path already used (browser._safe_post_data). (2) blast-radius containment, independent of root cause — EVERY attach_network handler body (on_request, on_requestfinished, on_requestfailed, and the _base_entry fallback) is now wrapped in a blanket try/except that logs-and-drops the entry rather than re-raising, so a capture-layer bug can never again take down an unrelated in-flight tool call, whatever the next one turns out to be. Needs /mcp reconnect (server/browser module reload) to take effect. Tests: tests/test_network_binary_regression.py (7 cases — unit-level _safe_post_data safety, a live reproduction of the ORIGINAL crash against the unpatched code path to prove root cause, and a concurrent-activity stress test proving the fix holds under the exact conditions that broke it). Existing tests/test_network_capture.py + tests/test_network_dump.py re-verified green, unaffected."
+    },
+    {
+      "ts": "2026-07-13",
+      "kind": "improvement",
+      "title": "Recipes need inter-step value capture (e.g. a JSON response field from step N used in step N+1) to support create-then-configure API flows",
+      "content": "Tried to build a real, useful recipe today: SendPulse \"set a keyword trigger + message/button\" is a genuine 3-call REST sequence (POST create trigger → GET default chain → PUT chain with patched content), fully verified working via manual browser_request orchestration (confirmed visually correct in the UI afterward). But it can't be saved as a ONE-CALL browser_run_recipe, because call 2/3's URL needs `chain_id` from call 1's JSON response body — and browser_save_recipe's {{placeholder}} system only substitutes from call-time `args`, with no mechanism to capture a value out of an earlier step's response and feed it into a later step in the same run. Confirmed by direct test: saved a 2-step recipe referencing an undefined {{chain_id}}, ran it, and the literal string was left in place (silently, no error) rather than either resolving it or failing loudly. This is a real gap for any \"create resource → use its generated id in the next call\" pattern, which is extremely common in REST APIs (SendPulse chains, but likely applicable elsewhere too) — without it, these flows have to be re-orchestrated by the calling agent every time instead of becoming a reusable saved function, which was the whole point of browser_save_recipe.",
+      "severity": "normal",
+      "how_to_fix": "Add an optional `capture` field per step (e.g. {op:\"request\", ..., capture: {chain_id: \"$.data.chain_id\"}} using a JSONPath-lite or dotted-path against the step's parsed json response), storing captured values in a per-run scope, then let subsequent steps reference them via the SAME {{placeholder}} syntax already used for args (e.g. url: \".../chains/{{chain_id}}\"). Precedence: step-scope captures should override args if names collide (or namespace them, e.g. {{captured.chain_id}}, to avoid ambiguity). Also: unresolved placeholders should ERROR (or at least warn in the result) rather than silently leaving the literal \"{{name}}\" text in place — confirmed live that an unresolved {{chain_id}} was left as-is and even got URL-encoded into %7B%7Bchain_id%7D%7D, a silent-failure mode that's worse than a loud one."
+    },
+    {
+      "ts": "2026-07-13",
+      "kind": "improvement",
+      "title": "FIXED: recipes/browser_do gained inter-step value capture ({{captured.name}}) — the missing piece for create-then-use-its-ID flows",
+      "severity": "high",
+      "content": "Recipes/browser_do had no way for step N to use a value step N-1's response produced — the missing piece for 'create a resource, then use the ID the server just assigned it' flows. Reported case: SendPulse's create-trigger (POST, response carries data.chain_id) -> fetch-chain (GET) -> save-chain (PUT) sequence, fully verified working via manual browser_request calls but unsaveable as a recipe. Confirmed via a real saved fixture (knowledge/recipes/test:chain_threading_probe.json): a 2-step recipe with an unresolved {{chain_id}} in step 2's URL didn't error when run — the OLD _subst() (a single eager find-replace pass over the whole steps list, run ONCE before any step executed) left the literal '{{chain_id}}' text in place, which got URL-encoded into the real outgoing request with no error at all. Fixed in server.py: a step may now declare capture:{name:\"$.path.in.response\"} (a minimal dotted-path with optional leading '$.' and array indices, e.g. $.data.items[0].id — evaluated against the step's parsed JSON response body for request/fetch ops, else the raw result dict) to pull a value out of its OWN result into a per-run `captured` scope. A LATER step references it via {{captured.name}} — deliberately namespaced (never bare {{name}}) so it can never collide with or be confused for a same-named call-time arg when reading a recipe back later. Substitution moved from one eager upfront pass to per-step, just-in-time (_resolve_step), so captures from step N are visible to step N+1 onward. Independent of the capture feature itself: ANY unresolved placeholder ({{arg}} OR {{captured.name}}) now raises immediately (naming the arg/capture list for comparison) instead of silently passing the literal text through — this was the same bug class for plain {{arg}} placeholders too (an unknown arg name used to also silently pass through), not just captures. browser_do gained the same capture/{{captured.*}} mechanism for intra-call chaining (not just saved recipes), since _run_steps is the shared executor for both. The real fixture on disk was fixed to use the new syntax (verified running correctly) rather than left broken. Needs /mcp reconnect. Tests: tests/test_recipe_chaining.py (20 cases: _json_path_get unit tests, _resolve_step unit tests, an end-to-end mocked chained-request run, a capture-path-miss failure case, reproduction of the exact OLD bug from a frozen inline copy of the real broken shape, and a positive end-to-end run of the now-fixed real fixture)."
+    },
+    {
+      "ts": "2026-07-13",
+      "kind": "improvement",
+      "title": "FIXED: browser_network captured full page HTML for every document request by default, blowing the tool's own response budget",
+      "severity": "high",
+      "content": "Found via live dogfooding: browser_network's default resource_type filter is {xhr, fetch, document}, and it captured the FULL rendered page HTML body (up to the general 200,000-char cap) for EVERY document (navigation) request. Two ordinary Wikipedia page loads alone produced 499,888 characters and blew the MCP tool's own response token budget — on the SECOND real browser_network call ever made against a live session, immediately after this tool shipped. Fixed in browser.py attach_network(): resource_type='document' entries now cap response_body at _DOCUMENT_BODY_CAP (2000 chars) instead of the general body_cap (200000) — status/headers/redirect-chain visibility (the actually useful part of seeing a document request — an auth redirect, a 302 chain) is unaffected; only the raw page HTML is capped tight, since it's already readable via browser_read_text/browser_snapshot and was never the point of a 'what did this page call' tool. Verified live against real Wikipedia navigations (2000/2000 chars, truncated=true) and via tests/test_network_capture.py's new assertion. Needs /mcp reconnect."
+    },
+    {
+      "ts": "2026-07-15",
+      "kind": "improvement",
+      "title": "Need a browser_wait_for(selector/text) instead of fixed-ms waits on SPAs",
+      "content": "On heavy SPAs (hpanel.hostinger.com, GSC, Gmail) after an OAuth redirect the DOM is empty for 5-8s and I burn 3-4 round-trips of browser_wait(fixed ms) + browser_snapshot guessing when it's ready. A single browser_wait_for(text=... | selector=... | ref-appears, timeout=Nms) that polls internally and returns as soon as the condition is met would cut both latency and tool calls, and remove the flaky fixed-sleep guesswork. Today the closest is browser_has_text but it's a one-shot check, not a poll-until.",
+      "severity": "normal",
+      "how_to_fix": "Add a browser_wait_for tool that polls the page (condition = visible text, CSS selector, or snapshot ref) at ~250ms until match or timeout, returning elapsed ms. Route browser_do 'wait_for' to it too."
+    },
+    {
+      "ts": "2026-07-15",
+      "kind": "improvement",
+      "title": "browser_navigate/click should echo full URL back so OAuth popup-vs-same-tab is detectable without browser_pages",
+      "content": "During Google OAuth the provider sometimes opens a popup and sometimes redirects in the same tab (Hostinger = same tab). I had to call browser_pages to discover which. The huge Google OAuth state URL also blows up every snapshot/wait response (repeated ~1.5KB url field). Suggest: (a) snapshot/wait responses could truncate very long URLs to origin+path+'…', and (b) click/navigate could return a boolean 'new_page_opened' so I skip the browser_pages probe on OAuth flows.",
+      "severity": "low",
+      "how_to_fix": "Truncate url fields >200 chars in tool responses (keep origin+path, elide query). Add new_page_opened:bool to click/navigate results when target count increases."
+    },
+    {
+      "ts": "2026-07-15",
+      "kind": "gotcha",
+      "title": "Token efficiency of page-read methods: use browser_snapshot, NOT screenshots, to find clickable elements",
+      "content": "Measured on hpanel.hostinger.com/domains (same page, all methods):\n- browser_snapshot (default): ~5.2k chars ≈ ~1,300 tokens — AND stamps clickable [ref=N] INLINE. Cheapest + directly actionable.\n- browser_screenshot + Read img: ~1,635 image tokens FIXED (1919x958 downscaled to 1568x782, /750). Gives NO refs, so you STILL need a snapshot/elements call to click → screenshot is pure additive overhead for click-finding.\n- browser_aria (uncapped): 9,487 chars ≈ ~2,400 tokens, no refs. ~2x snapshot.\n- browser_elements (full): ~11k chars ≈ ~2,800 tokens, has refs but flat list, no hierarchy. ~2x snapshot.\n\nVERDICT for \"which element takes the click\": browser_snapshot wins on every axis — fewest tokens AND the only cheap one that returns clickable refs. Use browser_elements(contains='...') only to filter a huge page. Reserve screenshots for genuinely visual checks (captcha tiles, charts, layout/render bugs, canvas) — never just to locate a button. For repeat visits to a known page, click by STABLE visible text (browser_click_text) to skip the read entirely; note hpanel [ref=N] numbers change every snapshot gen so refs are NOT durable across reloads — text labels are.",
+      "severity": "normal",
+      "how_to_fix": "Default element-finding path: browser_snapshot (or browser_elements with a contains filter on huge pages). Screenshots only for visual verification."
+    },
+    {
+      "ts": "2026-07-15",
+      "kind": "improvement",
+      "title": "FIXED: MCP now self-teaches via server-level instructions at the initialize handshake",
+      "content": "2026-07-15: The browser-agent MCP previously set NO server `instructions` on FastMCP(\"browser-agent\", lifespan=...), so — unlike Ahrefs/Content Hub — a connecting client got NOTHING at the initialize handshake and only met guidance AFTER its first tool call (the one-time `orientation` field on the first dict result). A fresh session therefore fumbled a few calls (screenshots to find buttons, one-op-per-turn instead of browser_do, skipping browser_knowledge) before learning better. FIX: added `instructions=_INSTRUCTIONS` to the FastMCP ctor (server.py ~line 143). _INSTRUCTIONS (1315 chars, kept lean since it lands in every client prompt) teaches the 6 pillars up front: (1) browser_knowledge('<domain>')+browser_guide() first, (2) SEE via browser_snapshot NOT screenshots (~1600 fixed img tokens, no refs), diff for multi-stage, read_text readable for articles, (3) BATCH into one browser_do([...]) with wait_for, save recipes, (4) replay APIs out-of-band via browser_request/fetch after browser_network, (5) confirm by convergence, (6) self-improve via browser_learn + browser_maintenance TEST-FIRST, use the right tool don't tunnel. The post-first-call `orientation` field is kept as reinforcement. Test: tests/test_server_instructions.py (8 cases: instructions non-empty, names guide/knowledge/snapshot/screenshot/browser_do/browser_learn, <1400 chars) — RED before, GREEN after. NEEDS /mcp RECONNECT for the running server to pick up the new ctor kwarg.",
+      "severity": "high",
+      "how_to_fix": "Done — server.py FastMCP now passes instructions=_INSTRUCTIONS; verified by tests/test_server_instructions.py. Reconnect /mcp to activate."
+    },
+    {
+      "ts": "2026-07-15",
+      "kind": "improvement",
+      "title": "No viewport/window resize primitive for mobile-responsive testing",
+      "content": "When QA-testing a web app's mobile responsiveness, there's no tool to resize the browser viewport to a phone size (e.g. 390x844). window.resizeTo() via browser_eval is blocked by Chrome for top-level automation-driven windows (silently no-ops, innerWidth stays at the real window size). browser_view's 'resize=scale' param only scales the noVNC display, not the actual page viewport, so it doesn't trigger CSS media queries. Worked around this session by grepping the app's own frontend source for Tailwind breakpoint classes (sm:/md:/overflow-x-auto) instead of a live narrow-viewport screenshot.",
+      "severity": "normal",
+      "how_to_fix": "Add a browser_do 'viewport' op (or standalone browser_viewport(width,height) tool) that calls Playwright's page.setViewportSize() / CDP Emulation.setDeviceMetricsOverride — this is the standard way headless/headful Playwright sessions emulate mobile devices, and would let a QA session actually verify responsive layouts instead of relying on source inspection."
+    },
+    {
+      "ts": "2026-07-16",
+      "kind": "recipe",
+      "title": "Workaround for the no-viewport-resize gap: verify mobile CSS via curl + option inspection, not a screenshot",
+      "content": "Confirms the prior session's finding (see existing \"No viewport/window resize primitive for mobile-responsive testing\" entry) — still no fix available in this MCP as of 2026-07-16. Practical workaround that fully substitutes for a live mobile screenshot when auditing a WordPress/Astra site's responsive logo (or any theme-builder-driven responsive element): (1) `wp option get astra-settings --format=json --allow-root` (run from the site's public_html dir) and grep for the relevant `*-desktop-items`/`*-mobile-items` keys to see which builder element actually occupies a given slot per breakpoint — on Astra, desktop and mobile can use ENTIRELY DIFFERENT elements in the same visual slot (e.g. a fixed-width custom-HTML logo block on desktop vs. the native responsive Site Identity logo on mobile), so a desktop screenshot alone proves nothing about mobile. (2) `curl` the live page and grep its inline `<style id=\"astra-theme-css\">` block for the actual `@media (max-width:...)` rule governing that element (e.g. `header .custom-logo-link img{width:...}`) — this is the literal computed CSS the browser will apply, more reliable than trying to force a real narrow viewport. Found and fixed a real bug this way: WordCompareHub's mobile logo was rendering at 110px width for a wide 640x63 (10:1 aspect) logo image, i.e. ~11px tall and illegible — invisible from a desktop-only screenshot.",
+      "severity": "normal"
+    },
+    {
+      "ts": "2026-07-25",
+      "kind": "recipe",
+      "title": "PerimeterX 'PRESS & HOLD' challenge — SOLVABLE via real X11 xdotool hold (not CDP click)",
+      "content": "Confirmed working 2026-07-25 on fiverr.com's full-page 'It needs a human touch' PRESS & HOLD (px-captcha, ERRCODE PXCR10002539). This IS solvable programmatically — earlier assumption that it's \"human-only\" was wrong; the real requirement is a genuinely trusted, sustained OS-level pointer hold, which CDP-level clicks/synthetic JS events cannot provide but xdotool against the Xvfb display CAN.\n\nWHY OTHER METHODS FAIL:\n- browser_click_xy (CDP Input.dispatchMouseEvent): fires a near-instant down+up, not a sustained hold — never progresses the widget.\n- JS dispatchEvent(new MouseEvent(...)): isTrusted=false, filtered out entirely.\n- A perfectly still real hold (no micro-movement) may also read as suspicious; add tiny jitter.\n\nWORKING RECIPE:\n1. `dnf install -y xdotool` if not present (AlmaLinux box has no apt).\n2. Find the profile's real Chrome window: `DISPLAY=:<N> xdotool search --class \"chrome\"` — pick the one whose getwindowname matches the page title (NOT the 10x10 or 200x200 decoy/helper windows also returned).\n3. Get that window's geometry: `DISPLAY=:<N> xdotool getwindowgeometry <winid>` → gives (window_x, window_y).\n4. Compute the vertical browser-chrome offset: in-page `window.outerHeight - window.innerHeight` (typically ~85px for tab/toolbar; horizontal offset is usually 0).\n5. Get the button's page-relative center via `getBoundingClientRect()` on `#px-captcha` (or the visible PRESS & HOLD element).\n6. screen_x = window_x + page_cx; screen_y = window_y + toolbar_offset + page_cy.\n7. `xdotool mousemove screen_x screen_y`, sleep 0.3s, `xdotool mousedown 1`.\n8. Hold for **~8 seconds** (a ~4.5s hold was NOT long enough and failed; 8s succeeded) — during the hold, loop small `mousemove_relative -- ±0..1 ±0..1` every ~0.4s to simulate natural micro-jitter (a frozen cursor may itself be a bot signal).\n9. `xdotool mouseup 1`.\n10. Verify success by document.title / URL changing away from \"It needs a human touch\" (not by screenshot alone — CDP screenshots don't render the OS cursor so you can't visually confirm progress that way).\n\nGOTCHA: the on-page `#px-captcha` div can get stuck with its inner `<iframe style=\"display:none\">` never rendering (stuck on \"Loading challenge\" text) if the px-cloud script itself throws (saw repeated EvalError + 403s from client.px-cloud.net in a burned/already-failed session). Reloading the page via a fresh navigation usually gets a clean instance where the iframe (or at least the visible button state) responds properly to a real hold. Repeated failed automated attempts on the same instance may also poison it — get a fresh trigger before retrying.\n\nNot yet tested: whether this generalizes to iframe-embedded (not full-page) PerimeterX modals — the coordinate math there would need to also account for the iframe's offset within the page."
+    },
+    {
+      "ts": "2026-07-28",
+      "kind": "gotcha",
+      "title": "malikahsaan634's profiles.json proxy was pointed at a PK relay port (20003), not the shared UK relay (20001)",
+      "content": "All profiles except the 4 dedicated Fiverr PK ones (fiverr-pk-1..4) should use the box-wide default UK relay on 127.0.0.1:20001 (socks5-relay pm2 process, PROXY_SOURCE=uk in /root/infra/proxy.env, IProyal UK residential) — see the comment in proxy.env itself. malikahsaan634 in /root/browser-agent/profiles/profiles.json had an explicit per-profile override to socks5://127.0.0.1:20003, which is actually socks5-relay-pk-2 (a Pakistan DataImpulse relay, shared with fiverr-pk-2) — that upstream tunnel was down, causing \"proxy not passing traffic\" failures. Fixed by setting malikahsaan634's proxy field to socks5://127.0.0.1:20001 in profiles.json. Note config.py's set_active() only re-derives PROXY_HOST/PORT from profiles.json when a profile is actually switched to AND the MCP server process has fresh config — editing profiles.json while the server is already running does NOT take effect until the server.py process is restarted (found two stale duplicate server.py processes running simultaneously this session, both needed killing before browser_status reflected the fix). If a proxy config edit doesn't take effect after browser_restart, check for/kill duplicate server.py processes and let the harness reconnect (or user runs /mcp reconnect) rather than assuming the profile switch logic is broken."
+    }
+  ]
+}

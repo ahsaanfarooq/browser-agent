@@ -1,0 +1,17 @@
+{
+  "domain": "web.whatsapp.com",
+  "entries": [
+    {
+      "ts": "2026-06-26",
+      "kind": "gotcha",
+      "title": "Login is QR-only (no password field)",
+      "content": "WhatsApp Web has NO web password. If not logged in it shows 'Scan to log in' (a canvas QR). Only ways in: scan QR with the phone, or 'Link with phone number' (shows a code to type ON the phone). A '038038'-style code is the phone-side two-step PIN, not a web field. Use browser_login_view (noVNC) so the user scans with their phone, then continue. Login persists in the profile after."
+    },
+    {
+      "ts": "2026-06-26",
+      "kind": "recipe",
+      "title": "Send a message to a chat/group",
+      "content": "Search box = input placeholder 'Search or start a new chat' (elements contains='search'). type the chat/group name (real keystrokes — React search). Read results via eval over #pane-side span[title] to confirm exactly one right match. click_text(name, exact). Compose box = footer div[contenteditable=true], aria-label 'Type a message to group <Name>' (elements contains='type a message'). type text with submit=true. Confirm by reading the last [role=row] text shows your message + a timestamp (don't rely on box-cleared alone; verify it's an OUTGOING bubble with a delivery tick for true 'sent')."
+    }
+  ]
+}
